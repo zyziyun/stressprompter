@@ -1,0 +1,33 @@
+name: Suggest or fix a word
+description: Ask for a tech word, or tell us a pronunciation is wrong. Every entry needs a source.
+title: "Word: "
+labels: ["word"]
+body:
+  - type: input
+    id: word
+    attributes:
+      label: Word
+      placeholder: Kubernetes
+    validations:
+      required: true
+  - type: input
+    id: say
+    attributes:
+      label: How it is said
+      description: Dashes between syllables, stressed part in capitals.
+      placeholder: koo-ber-NET-eez
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A page from the project or company, a dictionary, or a reference with IPA. Words without a source stay unmarked.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: Anything else
+      description: Common wrong versions, regional differences, context.

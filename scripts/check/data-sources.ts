@@ -2,8 +2,10 @@
 //   node scripts/check/data-sources.ts
 // 1. Compares the pinned CMU dictionary commit in data/cmudict/SOURCE with upstream.
 // 2. Fetches every tech word source URL and reports the ones that no longer answer.
-// Exits 1 when something needs a human look. It never edits data.
-import { readFileSync } from 'node:fs';
+// Exits 1 when something needs a human look.
+// With --update, a newer CMU dictionary is downloaded into data/cmudict and the pin is moved;
+// the workflow then rebuilds, runs the tests and opens a pull request. Nothing ships without review.
+import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { TERMS } from '../../src/core/data/terms.ts';
 
 const [repo, pinned, pinnedDate] = readFileSync('data/cmudict/SOURCE', 'utf8').trim().split('\n');
@@ -16,7 +18,16 @@ if (res.ok) {
   const [latest] = (await res.json()) as { sha: string; commit: { committer: { date: string } } }[];
   const changed = latest.commit.committer.date.slice(0, 10);
   // The pin is a master commit; only a later commit that touches cmudict.dict means new data.
-  if (changed > pinnedDate) problems.push(`CMU dict changed upstream on ${changed} in ${latest.sha.slice(0, 8)}; pinned ${pinned} from ${pinnedDate}. Update data/cmudict and run npm run dict.`);
+  if (changed > pinnedDate && process.argv.includes('--update')) {
+    const raw = await fetch(`https://raw.githubusercontent.com/${repo}/${latest.sha}/cmudict.dict`);
+    if (!raw.ok) problems.push(`Could not download cmudict.dict at ${latest.sha.slice(0, 8)}: ${raw.status}`);
+    else {
+      writeFileSync('data/cmudict/cmudict.dict', await raw.text());
+      writeFileSync('data/cmudict/SOURCE', `${repo}\n${latest.sha.slice(0, 8)}\n${changed}\n`);
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `dict_updated=${changed}\n`);
+      console.log(`Downloaded the CMU dict from ${changed} (${latest.sha.slice(0, 8)}). Run npm run dict and the tests.`);
+    }
+  } else if (changed > pinnedDate) problems.push(`CMU dict changed upstream on ${changed} in ${latest.sha.slice(0, 8)}; pinned ${pinned} from ${pinnedDate}. Update data/cmudict and run npm run dict.`);
   else console.log(`CMU dict is current: last upstream change ${changed}, pinned ${pinned} from ${pinnedDate}.`);
 } else problems.push(`Could not reach GitHub for ${repo}: ${res.status}`);
 

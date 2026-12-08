@@ -1,10 +1,15 @@
 name: data-check
 # Weekly: is there a newer CMU dictionary, and does every tech word source still answer?
-# A failed run emails the repo owner. Nothing is changed automatically.
+# A newer dictionary becomes a pull request after a rebuild and the tests.
+# Dead source links open an issue so a person can look.
 on:
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -13,6 +18,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/check/data-sources.ts
+          cache: npm
+      - id: check
+        run: node scripts/check/data-sources.ts --update 2>&1 | tee check.log; exit ${PIPESTATUS[0]}
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.check.outputs.dict_updated
+        run: npm ci && npm run dict && npm test
+      - if: steps.check.outputs.dict_updated
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: data/cmudict-${{ steps.check.outputs.dict_updated }}
+          commit-message: 'chore: update CMU dictionary to ${{ steps.check.outputs.dict_updated }}'
+          title: 'chore: update CMU dictionary to ${{ steps.check.outputs.dict_updated }}'
+          body: The weekly data check found a newer cmudict.dict upstream. The dictionary was rebuilt and the unit tests passed. Check a few marked scripts before merging.
+      - if: failure()
+        run: |
+          body="$(tail -n 40 check.log)"
+          existing=$(gh issue list --label data-check --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then gh issue comment "$existing" --body "$body"; else gh label create data-check --force >/dev/null; gh issue create --title "Data check needs a look" --label data-check --body "$body"; fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
