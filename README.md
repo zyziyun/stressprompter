@@ -7,7 +7,8 @@ Live: https://stressprompter.vercel.app
 ## What it does
 
 - Marks stress offline from the CMU Pronouncing Dictionary, about 125,000 words, shipped as one 0.8 MB gzipped file.
-- Adds a curated list of 200 tech, AI and everyday words people often stress wrong. Each has a respelling, IPA, a confidence label and a source link. A unit test checks every `dictionary` entry against CMU.
+- Adds a curated list of 150 tech, AI and everyday words people often stress wrong. Each has a respelling, IPA, a confidence label, an example sentence and a source link that states the pronunciation. A unit test checks every `dictionary` entry against CMU.
+- Leaves well-known names with no such source, like OpenAI or Grafana, unmarked instead of guessing. They are listed in `src/data/unverified.ts`.
 - Guesses stress for unknown words with spelling rules and marks them as guesses.
 - Flags noun/verb pairs such as REcord and reCORD, picks one from context and lets you switch.
 - Prompter with fixed pace, voice follow (beta, Chrome and Edge), mirror, font size, keyboard control and pace warnings.
@@ -23,7 +24,10 @@ npm run dev
 npm test            # unit tests
 npm run build       # type check, vite build, word pages and sitemap
 npm run test:e2e    # Playwright against the built site
+npm run check:data  # is there a newer CMU dictionary, do all term sources still answer
 ```
+
+CI runs the unit tests, the build and the e2e tests on every push. A weekly job runs `check:data` and fails, which emails the owner, when the dictionary changed upstream or a source link died.
 
 Rebuild the dictionary file after changing `data/cmudict` or `src/data/heteronyms.ts`:
 
@@ -33,7 +37,7 @@ npm run dict
 
 ## Configuration
 
-Everything the owner sets lives in `src/config.ts`: the PayPal link, the AdSense client and slot, Vercel Web Analytics, and the license public key.
+Everything the owner sets lives in `src/config.ts`: the site and repo URLs, the PayPal link, the AdSense client and slot, Vercel Web Analytics, and the license public key. The HTML pages, word pages, sitemap and tests all read the URLs from there. Design tokens live in `src/tokens.css` and are shared by the app, the static pages and the word pages.
 
 ## Pro license codes
 

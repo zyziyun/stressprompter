@@ -13,7 +13,8 @@
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "license:keygen": "node scripts/license/keygen.ts",
-    "license:sign": "node scripts/license/sign.ts"
+    "license:sign": "node scripts/license/sign.ts",
+    "check:data": "node scripts/check/data-sources.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
