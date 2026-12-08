@@ -166,7 +166,7 @@ describe('review fixes', () => {
     const html = renderTokens(analyze('deploy Kubernetes', dict), { sayHints: true, mine: new Set() });
     expect(html).toContain('aria-label="deploy, stress on ploy"');
     expect(html).toContain('aria-label="Kubernetes, say koo-ber-NET-eez"');
-    expect(html).toContain('<rt aria-hidden="true">');
+    expect(html).toContain('<span class="hint" aria-hidden="true">');
   });
 });
 
@@ -183,14 +183,14 @@ describe('rendering', () => {
     const html = renderTokens(analyze('Develop <b>it</b>\nnow', dict), { sayHints: true, mine: new Set() });
     expect(html).toContain('<span class="sy p">vel</span>');
     expect(html).toContain('<br>');
-    const text = html.replace(/<rt>.*?<\/rt>/g, '').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '');
+    const text = html.replace(/<span class="hint"[^>]*>.*?<\/span>/g, '').replace(/<br>/g, '\n').replace(/<[^>]+>/g, '');
     expect(text.replace(/&lt;/g, '<').replace(/&gt;/g, '>')).toBe('Develop <b>it</b>\nnow');
   });
-  it('adds ruby respellings only when hints are on', () => {
+  it('adds say-it hints only when hints are on', () => {
     const on = renderTokens(analyze('Nginx', dict), { sayHints: true, mine: new Set() });
     const off = renderTokens(analyze('Nginx', dict), { sayHints: false, mine: new Set() });
-    expect(on).toContain('en-jin-EKS</rt>');
-    expect(off).not.toContain('<rt>');
+    expect(on).toContain('en-jin-EKS</span>');
+    expect(off).not.toContain('class="hint"');
   });
   it('numbers words in order for the prompter', () => {
     const html = renderTokens(analyze('one two three', dict), { sayHints: true, mine: new Set() });

@@ -51,7 +51,7 @@ export function renderTokens(tokens: Token[], opts: RenderOptions): string {
   let n = 0;
   tokens.forEach((t, i) => {
     if (t.kind === 'gap') {
-      html += esc(t.text).replace(/\n/g, '<br>');
+      html += esc(t.text).replace(/\n[ \t]*\n\s*/g, '<span class="para"></span>').replace(/\n/g, '<br>');
       return;
     }
     const cls = wordClasses(t, opts.mine, opts.markAll ?? true);
@@ -59,7 +59,7 @@ export function renderTokens(tokens: Token[], opts: RenderOptions): string {
     const label = spokenLabel(t, cls.includes('quiet'));
     const attrs = `class="${cls}" data-i="${i}" data-n="${n++}"${ipa} role="button" tabindex="-1" aria-label="${esc(label)}"`;
     if (t.say && t.ruby && opts.sayHints) {
-      html += `<ruby ${attrs}>${chunksHtml(t)}<rt aria-hidden="true">${esc(t.say)}</rt></ruby>`;
+      html += `<span ${attrs.replace('class="', 'class="hinted ')}>${chunksHtml(t)}<span class="hint" aria-hidden="true">${esc(t.say)}</span></span>`;
     } else {
       html += `<span ${attrs}>${chunksHtml(t)}</span>`;
     }

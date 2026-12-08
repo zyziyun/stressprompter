@@ -6,7 +6,7 @@
   <title>StressPrompter: a teleprompter that marks word stress for non-native English speakers</title>
   <meta name="description" content="Paste your English script and read it on camera with the stressed syllable of every long word marked, plus how to say tech names like Kubernetes, Nginx and Vite. Free, offline, nothing leaves your browser." />
   <link rel="canonical" href="https://stressprompter.vercel.app/" />
-  <meta name="theme-color" content="#fbfaf7" />
+  <meta name="theme-color" content="#f4efe4" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -57,6 +57,17 @@
       <p class="lede">Paste a script. Every long word shows where the stress goes, tech names like <span class="demo-term">Kubernetes</span> show how to say them, and the prompter can follow your voice. It all runs in your browser.</p>
     </section>
 
+    <section class="actions" aria-label="Start">
+      <div class="action-row">
+        <button type="button" class="primary" data-action="start" id="start-btn">Start prompter</button>
+        <label class="wpm-field"><span class="wpm-label">Target pace</span>
+          <input type="number" id="target-wpm" min="60" max="260" step="5" value="140" inputmode="numeric" /> wpm
+        </label>
+        <button type="button" class="ghost" data-action="export-pdf">Export PDF <span class="pro-tag">Pro</span></button>
+      </div>
+      <p class="keys">Space starts and pauses. Arrow keys change speed. M mirrors the text. Esc goes back.</p>
+    </section>
+
     <section class="workspace" aria-label="Script workspace">
       <div class="pane pane-edit">
         <div class="pane-head">
@@ -80,15 +91,17 @@
           <div class="pane-tools">
             <label class="toggle" title="Off: skip easy two-syllable words like DA-ta, which follow the usual pattern"><input type="checkbox" id="opt-all" /> Mark every word</label>
             <label class="toggle"><input type="checkbox" id="opt-dots" /> Syllable dots</label>
-            <label class="toggle"><input type="checkbox" id="opt-ipa" checked /> IPA on hover</label>
+            <label class="toggle hover-only"><input type="checkbox" id="opt-ipa" checked /> IPA on hover</label>
             <label class="toggle"><input type="checkbox" id="opt-say" checked /> Say-it hints</label>
+            <button type="button" class="ghost view-btn" data-action="reading-view" aria-pressed="false">Hide script</button>
           </div>
         </div>
         <div id="marked" class="marked" tabindex="0" aria-label="Marked script. Select a word to see how to say it.">
           <div class="empty" id="empty-state">
             <p class="empty-title">Your marked script shows up here.</p>
-            <p>Paste a script on the left, or <button type="button" class="inline-btn" data-action="sample">load the sample</button> to see how it works.</p>
-            <p class="legend-example"><span class="w"><span class="sy">de</span><span class="sy p">vel</span><span class="sy">op</span></span> <span class="w"><span class="sy p">da</span><span class="sy">ta</span></span> <ruby class="w term"><span class="sy">Nginx</span><rt>en-jin-EKS</rt></ruby></p>
+            <p>Paste your script, or start from a sample:</p>
+            <p class="samples"><button type="button" class="ghost" data-action="sample" data-sample="demo">Tech demo video</button> <button type="button" class="ghost" data-action="sample" data-sample="talk">Conference talk</button> <button type="button" class="ghost" data-action="sample" data-sample="update">Team update</button> <button type="button" class="ghost" data-action="sample" data-sample="interview">Interview intro</button></p>
+            <p class="legend-example"><span class="w"><span class="sy">de</span><span class="sy p">vel</span><span class="sy">op</span></span> <span class="w"><span class="sy p">da</span><span class="sy">ta</span></span> <span class="w term hinted"><span class="sy">Nginx</span><span class="hint" aria-hidden="true">en-jin-EKS</span></span></p>
           </div>
         </div>
         <ul class="legend" aria-label="Legend">
@@ -102,16 +115,6 @@
       </div>
     </section>
 
-    <section class="actions" aria-label="Start">
-      <div class="action-row">
-        <button type="button" class="primary" data-action="start" id="start-btn">Start prompter</button>
-        <label class="wpm-field">Target pace
-          <input type="number" id="target-wpm" min="60" max="260" step="5" value="140" inputmode="numeric" /> wpm
-        </label>
-        <button type="button" class="ghost" data-action="export-pdf">Export PDF <span class="pro-tag">Pro</span></button>
-      </div>
-      <p class="hint">Space starts and pauses. Arrow keys change speed. M mirrors the text. Esc goes back.</p>
-    </section>
 
     <section class="pitfalls" aria-labelledby="pitfalls-title">
       <div class="pane-head">

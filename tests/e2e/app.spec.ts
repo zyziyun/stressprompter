@@ -17,7 +17,7 @@ test('paste a script and see the stress marked', async ({ page }) => {
   await expect(develop.locator('.sy.p')).toHaveText('vel');
   await expect(word(page, 'hierarchy').locator('.sy.p')).toHaveText('hi');
   await expect(word(page, 'Kubernetes').locator('.sy.p')).toHaveText('net');
-  await expect(page.locator('.marked-body ruby rt', { hasText: 'en-jin-EKS' })).toBeVisible();
+  await expect(page.locator('.marked-body .hint', { hasText: 'en-jin-EKS' })).toBeVisible();
   await expect(page.locator('#stats')).toContainText('words');
   await expect(page.locator('#stats')).toContainText('tech name');
 });
@@ -53,7 +53,7 @@ test('word card shows IPA and saves pitfalls across reloads', async ({ page }) =
 
 test('tech names link to their source and hide the browser voice', async ({ page }) => {
   await paste(page);
-  await page.locator('.marked-body ruby.w', { hasText: 'Nginx' }).click();
+  await page.locator('.marked-body .w.hinted', { hasText: 'Nginx' }).click();
   const card = page.locator('#card');
   await expect(card.locator('a[href="https://nginx.org/en/"]')).toBeVisible();
   await expect(card.locator('[data-c="hear"]')).toHaveCount(0);

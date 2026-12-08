@@ -2,6 +2,7 @@
 
 import type { Token, WordInfo } from '../lib/stress.ts';
 import { Follower, PaceMeter } from '../lib/follow.ts';
+import { spaceHints } from './hints.ts';
 import { renderTokens } from './render.ts';
 import type { Settings } from '../lib/storage.ts';
 
@@ -70,23 +71,26 @@ export class Prompter {
       <div class="p-line" aria-hidden="true"></div>
       <div class="p-bar" role="toolbar" aria-label="Prompter controls">
         <button type="button" class="p-btn p-play" data-p="play" aria-label="Start">Start</button>
-        <div class="p-group" role="radiogroup" aria-label="Scroll mode">
-          <button type="button" class="p-btn p-mode" data-p="mode-fixed" role="radio">Fixed pace</button>
-          <button type="button" class="p-btn p-mode" data-p="mode-voice" role="radio" ${voiceOk ? '' : 'disabled title="Voice follow needs Chrome or Edge"'}>Voice follow <small>beta</small></button>
-        </div>
         <div class="p-group">
           <button type="button" class="p-btn" data-p="slower" aria-label="Slower">−</button>
           <span class="p-readout" aria-live="off"><b class="p-wpm">${this.s.wpm}</b> <span class="p-unit">wpm target</span></span>
           <button type="button" class="p-btn" data-p="faster" aria-label="Faster">+</button>
         </div>
         <span class="p-pace" aria-live="polite"></span>
-        <div class="p-group">
-          <button type="button" class="p-btn" data-p="smaller" aria-label="Smaller text">A−</button>
-          <button type="button" class="p-btn" data-p="bigger" aria-label="Bigger text">A+</button>
-          <button type="button" class="p-btn" data-p="mirror" aria-pressed="${this.s.mirror}">Mirror</button>
-          <button type="button" class="p-btn" data-p="restart" aria-label="Back to the top">Top</button>
-          <button type="button" class="p-btn p-exit" data-p="close">Exit</button>
+        <div class="p-extra" id="p-extra">
+          <div class="p-group" role="radiogroup" aria-label="Scroll mode">
+            <button type="button" class="p-btn p-mode" data-p="mode-fixed" role="radio">Fixed pace</button>
+            <button type="button" class="p-btn p-mode" data-p="mode-voice" role="radio" ${voiceOk ? '' : 'disabled title="Voice follow needs Chrome or Edge"'}>Voice follow <small>beta</small></button>
+          </div>
+          <div class="p-group">
+            <button type="button" class="p-btn" data-p="smaller" aria-label="Smaller text">A−</button>
+            <button type="button" class="p-btn" data-p="bigger" aria-label="Bigger text">A+</button>
+            <button type="button" class="p-btn" data-p="mirror" aria-pressed="${this.s.mirror}">Mirror</button>
+            <button type="button" class="p-btn" data-p="restart" aria-label="Back to the top">Top</button>
+          </div>
         </div>
+        <button type="button" class="p-btn p-more" data-p="more" aria-expanded="false" aria-controls="p-extra">More</button>
+        <button type="button" class="p-btn p-exit" data-p="close">Exit</button>
         <p class="p-note" hidden></p>
       </div>`;
     this.root.hidden = false;
@@ -130,6 +134,7 @@ export class Prompter {
     this.root.style.setProperty('--line', `${this.s.readingLine * 100}%`);
     this.root.querySelector('.p-wpm')!.textContent = String(this.s.wpm);
     this.root.querySelector('[data-p="mirror"]')!.setAttribute('aria-pressed', String(this.s.mirror));
+    spaceHints(this.text);
   }
 
   private updateMode(): void {
@@ -160,6 +165,11 @@ export class Prompter {
       case 'mirror': this.s.mirror = !this.s.mirror; this.applyStyle(); break;
       case 'restart': this.restart(); break;
       case 'close': this.close(); break;
+      case 'more': {
+        const open = this.root.classList.toggle('more-open');
+        btn.setAttribute('aria-expanded', String(open));
+        break;
+      }
     }
   };
 
