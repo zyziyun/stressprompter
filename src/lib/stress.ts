@@ -174,10 +174,11 @@ export interface AnalyzeOptions {
 // Short all-caps words that are initialisms even though CMU lists a word
 // with the same letters (AI, IT, OS...). Other caps words that CMU knows,
 // like THE or AND in a shouted line, are read as words.
+const CAPS_WORDS = new Set(['IT', 'US', 'AM']);
 const INITIALISMS = new Set(['AI', 'ML', 'UI', 'UX', 'OS', 'IT', 'PR', 'QA', 'ID', 'IO', 'CI', 'CD', 'DB', 'VM', 'IP', 'US', 'UK', 'EU', 'TV', 'PC', 'AR', 'VR', 'HR', 'PM', 'AM', 'SA', 'SE', 'FAQ', 'CEO', 'CTO', 'CFO', 'CPU', 'GPU', 'TPU', 'RAM', 'SDK', 'API', 'URL', 'CSS', 'HTML', 'HTTP', 'HTTPS', 'AWS', 'GCP', 'LLM', 'NLP', 'RAG', 'MCP', 'SSO', 'MVP', 'SaaS']);
 
-const SUFFIXES = ["'s", 'ings', 'ers', 'ing', 'er', 'ed', 'es', 's', "'"];
-const PREFIXES = ['multi', 'micro', 'inter', 'under', 'over', 'auto', 'non', 'pre', 'sub', 'un', 're', 'co'];
+const SUFFIXES = ["'s", 'ings', 'ers', 'ing', 'izes', 'ize', 'er', 'ed', 'es', 's', "'"];
+const PREFIXES = ['multi', 'micro', 'inter', 'mis', 'de', 'under', 'over', 'auto', 'non', 'pre', 'sub', 'un', 're', 'co'];
 const VOICELESS_END = /[ptkf]$|th$/;
 
 function suffixIPA(suf: string, stem: string): string {
@@ -186,6 +187,7 @@ function suffixIPA(suf: string, stem: string): string {
   if (suf === 'er' || suf === 'ers') return suf === 'er' ? 'ɚ' : 'ɚz';
   if (suf === 'ed') return /[td]$/.test(s) ? 'ɪd' : VOICELESS_END.test(s) ? 't' : 'd';
   if (suf === 'es') return 'ɪz';
+  if (suf === 'ize' || suf === 'izes') return suf === 'ize' ? 'aɪz' : 'aɪzɪz';
   if (suf === "'") return '';
   return VOICELESS_END.test(s.replace(/e$/, '')) ? 's' : 'z';
 }
@@ -217,7 +219,7 @@ function fromSuffix(text: string, norm: string, dict: Dictionary, custom: Map<st
     for (const c of cuts) { chunks.push(text.slice(from, c)); from = c; }
     chunks.push(text.slice(from, stemLen));
     const stemLower = b.toLowerCase().replace(/e$/, '');
-    const syllabic = /^(ing|ings|er|ers)$/.test(suf) || (suf === 'ed' && /[td]$/.test(stemLower)) || (suf === 'es' && /(s|x|z|ch|sh)$/.test(stemLower));
+    const syllabic = /^(ing|ings|er|ers|ize|izes)$/.test(suf) || (suf === 'ed' && /[td]$/.test(stemLower)) || (suf === 'es' && /(s|x|z|ch|sh)$/.test(stemLower));
     if (syllabic) chunks.push(text.slice(stemLen));
     else chunks[chunks.length - 1] += text.slice(stemLen);
     let primary = info.primary;
@@ -348,9 +350,15 @@ export function analyze(text: string, dict: Dictionary, opts: AnalyzeOptions = {
     }
     return undefined;
   };
+  const isCapsWord = (w?: string) => !!w && /^[A-Z]{2,}$/.test(w) && !INITIALISMS.has(w) && dict.has(w.toLowerCase());
+  const capsContext = (i: number) => isCapsWord(wordAt(i, -1)) || isCapsWord(wordAt(i, 1));
   raw.forEach((r, i) => {
     if (!r.word) { tokens.push({ kind: 'gap', text: r.text }); return; }
-    const info = analyzeWord(r.text, dict, custom);
+    let info = analyzeWord(r.text, dict, custom);
+    if (CAPS_WORDS.has(r.text) && capsContext(i)) {
+      // IT, US and AM inside ALL CAPS text are the plain words, not letters.
+      info = { ...analyzeWord(r.text.toLowerCase(), dict, custom), text: r.text, chunks: [r.text] };
+    }
     if (info.pair) {
       const n = (seen.get(info.key) ?? 0) + 1;
       seen.set(info.key, n);
