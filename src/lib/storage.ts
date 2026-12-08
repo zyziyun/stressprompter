@@ -3,7 +3,7 @@
 export interface ScriptDoc { id: string; title: string; text: string; updated: number }
 export interface Pitfall { key: string; text: string }
 export interface Settings {
-  dots: boolean; ipaHover: boolean; sayHints: boolean; markAll: boolean;
+  dots: boolean; ipaHover: boolean; sayHints: boolean; markAll: boolean; readingView: boolean;
   wpm: number; fontSize: number; mirror: boolean; mirrorV: boolean; readingLine: number; mode: 'fixed' | 'voice';
 }
 
@@ -13,7 +13,7 @@ const K = {
 };
 
 export const DEFAULT_SETTINGS: Settings = {
-  dots: false, ipaHover: true, sayHints: true, markAll: false, wpm: 140, fontSize: 48, mirror: false, mirrorV: false, readingLine: 0.3, mode: 'fixed',
+  dots: false, ipaHover: true, sayHints: true, markAll: false, readingView: false, wpm: 140, fontSize: 48, mirror: false, mirrorV: false, readingLine: 0.3, mode: 'fixed',
 };
 
 function read<T>(key: string, fallback: T): T {
