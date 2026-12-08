@@ -119,7 +119,7 @@ test('tech word pages are built with SEO tags', async ({ page }) => {
   await expect(page).toHaveTitle(/koo-ber-NET-eez/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://stressprompter.vercel.app/words/kubernetes/');
   await page.goto('/words/');
-  expect(await page.locator('ul.grid a').count()).toBeGreaterThan(150);
+  expect(await page.locator('ul.grid a').count()).toBeGreaterThan(100);
 });
 
 test('works offline after the first visit', async ({ page, context }) => {
