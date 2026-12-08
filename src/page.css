@@ -9,6 +9,6 @@ a { color: inherit; text-underline-offset: 3px; }
 .page-main { max-width: 900px; margin: 0 auto; padding: 0 24px 64px; }
 .page-main h1 { font-family: var(--read); font-weight: 600; font-size: clamp(2rem, 4vw, 2.6rem); letter-spacing: -0.015em; line-height: 1.2; margin: 10px 0 14px; }
 .page-main h2 { font-family: var(--read); font-weight: 600; font-size: 1.4rem; margin-top: 32px; }
-.page-main p, .page-main li { color: #3b3833; }
+.page-main p, .page-main li { color: var(--ink); }
 .license { white-space: pre-wrap; font-size: 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
 @media (max-width: 860px) { body.page { font-size: 17px; } .page-top, .page-main { padding-left: 16px; padding-right: 16px; } }

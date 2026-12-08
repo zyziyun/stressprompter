@@ -8,13 +8,14 @@
   "scripts": {
     "dict": "node scripts/build-dict.ts",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-pages.ts",
+    "build": "node scripts/build-tokens.ts && tsc --noEmit && vite build && node scripts/build-pages.ts",
     "preview": "vite preview --port 4173",
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "license:keygen": "node scripts/license/keygen.ts",
     "license:sign": "node scripts/license/sign.ts",
-    "check:data": "node scripts/check/data-sources.ts"
+    "check:data": "node scripts/check/data-sources.ts",
+    "tokens": "node scripts/build-tokens.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

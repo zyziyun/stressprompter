@@ -2,10 +2,10 @@
 // /health.json, sitemap.xml and robots.txt. Runs in Node with type stripping.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { config } from '../src/config.ts';
-import { TERMS, TERMS_CHECKED, slugOf, type Term, type Category } from '../src/data/terms.ts';
-import { EXAMPLES } from '../src/data/examples.ts';
-import { Dictionary, analyze, analyzeWord, type WordInfo } from '../src/lib/stress.ts';
+import { config } from '../src/core/config.ts';
+import { TERMS, TERMS_CHECKED, slugOf, type Term, type Category } from '../src/core/data/terms.ts';
+import { EXAMPLES } from '../src/core/data/examples.ts';
+import { Dictionary, analyze, analyzeWord, type WordInfo } from '../src/core/lib/stress.ts';
 import { renderTokens } from '../src/ui/render.ts';
 
 const SITE = config.siteUrl;
@@ -45,7 +45,7 @@ function layout(opts: { title: string; desc: string; path: string; body: string;
 ${opts.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${opts.path}">`}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="StressPrompter"><meta property="og:title" content="${esc(opts.title)}">
 <meta property="og:description" content="${esc(opts.desc)}"><meta property="og:url" content="${SITE}${opts.path}"><meta property="og:image" content="${SITE}/og.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f4efe4">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f9f9f8">
 ${opts.jsonld ? `<script type="application/ld+json">${JSON.stringify(opts.jsonld)}</script>` : ''}
 <style>${css}</style></head><body>
 <header class="top"><a class="brand" href="/">Stress<b>Prompter</b></a><a class="cta" href="/">Open the prompter</a></header>
@@ -162,5 +162,8 @@ writeFileSync(
     .map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${p.lastmod}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`,
 );
+// One static content source for other shells (mini program, native, desktop).
+mkdirSync('dist/data', { recursive: true });
+writeFileSync('dist/data/terms.json', `${JSON.stringify({ checked: TERMS_CHECKED, terms: TERMS.map((t) => ({ ...t, slug: slugOf(t.word), example: EXAMPLES[t.word] ?? null })) })}\n`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`wrote ${TERMS.length} word pages, /words/, 404, health.json, sitemap.xml with ${pages.length} URLs, robots.txt`);
