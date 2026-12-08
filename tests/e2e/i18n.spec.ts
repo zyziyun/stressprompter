@@ -46,3 +46,11 @@ test('the app works in Chinese: stats and the word card are translated', async (
   await expect(page.locator('#card')).toContainText('koo-ber-NET-eez');
   await expect(page.locator('#card [data-c="pit"]')).not.toHaveText(/pitfall/i);
 });
+
+test('a saved language is followed on word pages too', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.lang-pick select').first().selectOption({ label: 'Français' });
+  await expect(page).toHaveURL(/\/fr\/$/);
+  await page.goto('/words/kubernetes/');
+  await expect(page).toHaveURL(/\/fr\/words\/kubernetes\/$/);
+});

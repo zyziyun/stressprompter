@@ -283,7 +283,9 @@ details p { color: var(--ink-2); margin: 0 0 16px; font-size: 1.05rem; }
 @media (max-width: 860px) {
   html { font-size: 106.25%; }
   body { padding-bottom: 88px; }
-  .hero .preview { display: none; }
+  .hero .preview { padding: 22px 18px 10px; border-radius: 12px; }
+  .hero .preview-text { font-size: 1.15rem; line-height: 1.95; }
+  .hero .preview figcaption { display: none; }
   .top { padding: 8px 12px; }
   .top-nav .support-btn, .top-nav a[href="#how"] { display: none; }
   main { padding: 0 16px 32px; }
