@@ -53,19 +53,24 @@
 
   <main id="app">
     <section class="hero">
-      <h1>Read your English script without stressing the wrong syllable.</h1>
-      <p class="lede">Paste a script. Every long word shows where the stress goes, tech names like <span class="demo-term">Kubernetes</span> show how to say them, and the prompter can follow your voice. It all runs in your browser.</p>
-    </section>
-
-    <section class="actions" aria-label="Start">
-      <div class="action-row">
-        <button type="button" class="primary" data-action="start" id="start-btn">Start prompter</button>
-        <label class="wpm-field"><span class="wpm-label">Target pace</span>
-          <input type="number" id="target-wpm" min="60" max="260" step="5" value="140" inputmode="numeric" /> wpm
-        </label>
-        <button type="button" class="ghost" data-action="export-pdf">Export PDF <span class="pro-tag">Pro</span></button>
+      <div class="hero-text">
+        <h1>Read your English script without stressing the wrong syllable.</h1>
+        <p class="lede">Paste a script. Every long word shows where the stress goes, tech names like <span class="demo-term">Kubernetes</span> show how to say them, and the prompter can follow your voice. It all runs in your browser.</p>
+        <section class="actions" aria-label="Start">
+          <div class="action-row">
+            <button type="button" class="primary" data-action="start" id="start-btn">Start prompter</button>
+            <label class="wpm-field"><span class="wpm-label">Target pace</span>
+              <input type="number" id="target-wpm" min="60" max="260" step="5" value="140" inputmode="numeric" /> wpm
+            </label>
+            <button type="button" class="ghost" data-action="export-pdf">Export PDF <span class="pro-tag">Pro</span></button>
+          </div>
+          <p class="keys">Space starts and pauses. Arrow keys change speed. M mirrors the text. Esc goes back.</p>
+        </section>
       </div>
-      <p class="keys">Space starts and pauses. Arrow keys change speed. M mirrors the text. Esc goes back.</p>
+      <figure class="preview" aria-label="What the prompter looks like">
+        <p class="preview-text">To<span class="sy p">day</span> I want to show you how we de<span class="sy p">ploy</span> our <span class="w hinted">Kuber<span class="sy p">net</span>es<span class="hint" aria-hidden="true">koo-ber-NET-eez</span></span> cluster be<span class="sy p">hind</span> <span class="w hinted">Nginx<span class="hint" aria-hidden="true">en-jin-EKS</span></span>.</p>
+        <figcaption>The prompter: big type on a dark screen, the stressed syllable marked, tech names spelled out above the line.</figcaption>
+      </figure>
     </section>
 
     <section class="workspace" aria-label="Script workspace">
@@ -89,9 +94,9 @@
         <div class="pane-head">
           <h2 class="pane-title">Marked</h2>
           <div class="pane-tools">
-            <label class="toggle" title="Off: skip easy two-syllable words like DA-ta, which follow the usual pattern"><input type="checkbox" id="opt-all" /> Mark every word</label>
+            <label class="toggle" title="Off: skip easy two-syllable words like DA-ta, which follow the usual pattern"><input type="checkbox" id="opt-all" /> Every word</label>
             <label class="toggle"><input type="checkbox" id="opt-dots" /> Syllable dots</label>
-            <label class="toggle hover-only"><input type="checkbox" id="opt-ipa" checked /> IPA on hover</label>
+            <label class="toggle hover-only"><input type="checkbox" id="opt-ipa" checked /> IPA</label>
             <label class="toggle"><input type="checkbox" id="opt-say" checked /> Say-it hints</label>
             <button type="button" class="ghost view-btn" data-action="reading-view" aria-pressed="false">Hide script</button>
           </div>
@@ -133,10 +138,6 @@
 
     <section id="how" class="how">
       <h2>How it works</h2>
-      <figure class="preview" aria-label="What the prompter looks like">
-        <p class="preview-text">To<span class="sy p">day</span> I want to show you how we de<span class="sy p">ploy</span> our <span class="w hinted">Kuber<span class="sy p">net</span>es<span class="hint" aria-hidden="true">koo-ber-NET-eez</span></span> cluster be<span class="sy p">hind</span> <span class="w hinted">Nginx<span class="hint" aria-hidden="true">en-jin-EKS</span></span>.</p>
-        <figcaption>The prompter: big type on a dark screen, the stressed syllable marked, tech names spelled out above the line.</figcaption>
-      </figure>
       <div class="how-grid">
         <article>
           <h3>Stress for every long word</h3>
