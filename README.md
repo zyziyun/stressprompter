@@ -7,13 +7,14 @@ Live: https://stressprompter.vercel.app
 ## What it does
 
 - Marks stress offline from the CMU Pronouncing Dictionary, about 125,000 words, shipped as one 0.8 MB gzipped file.
-- Adds a curated list of 150 tech, AI and everyday words people often stress wrong. Each has a respelling, IPA, a confidence label, an example sentence and a source link that states the pronunciation. A unit test checks every `dictionary` entry against CMU.
-- Leaves well-known names with no such source, like OpenAI or Grafana, unmarked instead of guessing. They are listed in `src/data/unverified.ts`.
+- Adds a curated list of 350 tech, AI and everyday words people often stress wrong. Each has a respelling, IPA, a confidence label, an example sentence and a source link that states the pronunciation. Many also show the common wrong version. A unit test checks every `dictionary` entry against CMU.
+- Leaves well-known names with no such source, like OpenAI or Grafana, unmarked instead of guessing. They are listed in `src/core/data/unverified.ts`. Anyone can suggest a word with a source through the issue form.
 - Guesses stress for unknown words with spelling rules and marks them as guesses.
 - Flags noun/verb pairs such as REcord and reCORD, picks one from context and lets you switch.
 - Prompter with fixed pace, voice follow (beta, Chrome and Edge), mirror, font size, keyboard control and pace warnings.
 - Keeps scripts, pitfall words and settings in localStorage. Nothing is uploaded.
 - Installable PWA that works offline.
+- In English, Chinese, French and Spanish: `/`, `/zh/`, `/fr/`, `/es/`, with localized word pages, hreflang and a language switcher on every page. `?lang=zh` on any link picks a language; visitors with no saved choice get their browser language.
 - Pro, a one-time unlock with offline-checked license codes: PDF export, drill sheet, your own words and 50 recent scripts.
 
 ## Develop
@@ -27,9 +28,9 @@ npm run test:e2e    # Playwright against the built site
 npm run check:data  # is there a newer CMU dictionary, do all term sources still answer
 ```
 
-CI runs the unit tests, the build and the e2e tests on every push. A weekly job runs `check:data` and fails, which emails the owner, when the dictionary changed upstream or a source link died.
+CI runs the unit tests, the build and the e2e tests on every push. A weekly job runs `check:data`. A newer CMU dictionary is rebuilt, tested and opened as a pull request. A dead source link opens an issue. For the pull request, allow GitHub Actions to create pull requests in the repo settings.
 
-Rebuild the dictionary file after changing `data/cmudict` or `src/data/heteronyms.ts`:
+Rebuild the dictionary file after changing `data/cmudict` or `src/core/data/heteronyms.ts`:
 
 ```bash
 npm run dict
@@ -37,7 +38,11 @@ npm run dict
 
 ## Configuration
 
-Everything the owner sets lives in `src/config.ts`: the site and repo URLs, the PayPal link, the AdSense client and slot, Vercel Web Analytics, and the license public key. The HTML pages, word pages, sitemap and tests all read the URLs from there. Design tokens live in `src/tokens.css` and are shared by the app, the static pages and the word pages.
+Everything the owner sets lives in `src/core/config.ts`: the site and repo URLs, the PayPal link, the AdSense client and slot, Vercel Web Analytics, and the license public key. The HTML pages, word pages, sitemap and tests all read the URLs from there. Colors come from Radix Colors and live in `src/core/tokens.ts`. `npm run tokens` writes `src/tokens.css`, which the app, the static pages and the word pages share.
+
+## Layout
+
+`src/core` holds everything that does not touch the DOM: data, stress logic, storage behind a key-value interface, i18n messages and design tokens. A mini program, Expo or Tauri shell can import it as is. `src/ui` and `src/main.ts` are the web shell. The build also writes `dist/data/terms.json`, one static content file with every term, example and translated note.
 
 ## Pro license codes
 
@@ -46,10 +51,10 @@ npm run license:keygen   # once; private key goes to ~/.config/stressprompter, n
 npm run license:sign -- "order 1234"
 ```
 
-Paste the printed public key into `src/config.ts`. Email the printed `SP1-...` code to the buyer. Codes are checked in the browser with Ed25519, so there is no server.
+Paste the printed public key into `src/core/config.ts`. Email the printed `SP1-...` code to the buyer. Codes are checked in the browser with Ed25519, so there is no server.
 
 ## Data and licenses
 
 - CMU Pronouncing Dictionary, Copyright 1993 to 2015 Carnegie Mellon University, BSD-style license, see `data/cmudict/LICENSE`.
-- The tech word list in `src/data/terms.ts` was written for this project. Each entry links to its own source.
+- The tech word list in `src/core/data/terms.ts` was written for this project. Each entry links to its own source.
 - App code: MIT, see `LICENSE`.
