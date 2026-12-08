@@ -12,7 +12,7 @@ const VOWEL_LETTERS = new Set(['a', 'e', 'i', 'o', 'u', 'y']);
 // Short vowels that normally close their syllable when stressed.
 const CHECKED = new Set(['AE', 'EH', 'IH', 'AA', 'AH', 'UH']);
 // Letter pairs inside a vowel run that are often two syllables, most likely first.
-const HIATUS = ['io', 'ia', 'iu', 'eo', 'ua', 'uo', 'ue', 'oe', 'ie', 'ea', 'ui', 'ai', 'oi', 'eu', 'ao', 'oa', 'ee', 'oo', 'ei', 'ou', 'au'];
+const HIATUS = ['io', 'ia', 'iu', 'eo', 'ua', 'uo', 'ue', 'oe', 'ie', 'ea', 'ui', 'ai', 'oi', 'eu', 'ao', 'oa', 'ee', 'oo', 'ei', 'ou', 'au', 'yi'];
 const DIGRAPHS = ['tch', 'ch', 'sh', 'th', 'ph', 'wh', 'gh', 'ck', 'ng', 'qu', 'dg'];
 const STAY_LEFT = new Set(['ck', 'ng', 'gh', 'tch', 'dg', 'x']);
 const STRONG_ONSETS = new Set([
@@ -27,7 +27,8 @@ function isVowelAt(w: string, i: number): boolean {
   if (c === 'y') {
     if (i === 0) return false;
     const next = w[i + 1];
-    if (next && 'aeiou'.includes(next)) return false; // pla-yer, be-yond
+    if (next === 'i' && isCons(w[i - 1])) return true; // stud-y-ing, cop-y-ing
+    if (next && 'aeiou'.includes(next)) return false; // be-yond
     return true;
   }
   if (c === 'u') {
@@ -188,6 +189,21 @@ function fitNuclei(w: string, n: number, eagerFinalE: boolean): Nucleus[] | null
   return nuc.length === n ? nuc : null;
 }
 
+
+/** A glide after a vowel belongs to that vowel before a suffix: de-ploy-ing, re-view-ing, play-er. */
+function keepGlides(chunks: string[]): string[] {
+  for (let k = 1; k < chunks.length; k++) {
+    const left = chunks[k - 1].toLowerCase();
+    const right = chunks[k].toLowerCase();
+    const glide = right[0];
+    if ((glide === 'y' || glide === 'w') && /[aeou]$/.test(left) && /^[yw](ing|ings|ed|er|ers|able|al|ee|ees)$/.test(right)) {
+      chunks[k - 1] += chunks[k][0];
+      chunks[k] = chunks[k].slice(1);
+    }
+  }
+  return chunks;
+}
+
 /**
  * Split `word` (original casing kept) into exactly `phones`' syllable count.
  * Returns null when the letters cannot be lined up sensibly.
@@ -220,7 +236,7 @@ export function splitWord(word: string, phones: Phone[]): string[] | null {
   }
   chunks.push(word.slice(from));
   if (chunks.some((c) => c.length === 0)) return null;
-  return chunks;
+  return keepGlides(chunks);
 }
 
 /**
@@ -242,5 +258,5 @@ export function guessSplit(word: string): string[] {
     from = c;
   }
   chunks.push(word.slice(from));
-  return chunks.filter((c) => c.length > 0);
+  return keepGlides(chunks.filter((c) => c.length > 0));
 }

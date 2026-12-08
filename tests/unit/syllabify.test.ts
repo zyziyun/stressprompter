@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { Dictionary, analyzeWord } from '../../src/core/lib/stress.ts';
 import { parseArpabet } from '../../src/core/lib/phonemes.ts';
 import { splitWord, guessSplit } from '../../src/core/lib/syllabify.ts';
 
@@ -59,5 +60,16 @@ describe('guessSplit for unknown words', () => {
   it('splits by vowel groups and drops a silent e', () => {
     expect(guessSplit('frobnicate')).toEqual(['frob', 'ni', 'cate']);
     expect(guessSplit('zork')).toEqual(['zork']);
+  });
+});
+
+describe('glides before suffixes', () => {
+  it.each([
+    ['deploying', 'de|ploy|ing'], ['employing', 'em|ploy|ing'], ['reviewing', 're|view|ing'], ['playing', 'play|ing'],
+    ['studying', 'stud|y|ing'], ['copying', 'cop|y|ing'],
+  ])('%s splits as %s', (w, want) => {
+    const file = readdirSync('public/dict').find((f) => f.startsWith('cmu-'))!;
+    const d = new Dictionary(readFileSync(`public/dict/${file}`, 'utf8'));
+    expect(analyzeWord(w, d).chunks.join('|')).toBe(want);
   });
 });
