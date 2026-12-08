@@ -44,6 +44,18 @@ Everything the owner sets lives in `src/core/config.ts`: the site and repo URLs,
 
 `src/core` holds everything that does not touch the DOM: data, stress logic, storage behind a key-value interface, i18n messages and design tokens. A mini program, Expo or Tauri shell can import it as is. `src/ui` and `src/main.ts` are the web shell. The build also writes `dist/data/terms.json`, one static content file with every term, example and translated note.
 
+## Chrome extension
+
+`extension/` is a Chrome side panel that runs the same `analyze` and `renderTokens` on text from any page. Select text in Notion, a web page or slides, then click the toolbar icon and press Use selection, right-click and pick Mark stress in StressPrompter, or press Alt+Shift+S. Google Docs draws text on a canvas, so there you copy and paste. It bundles the CMU dictionary, keeps pitfall words in `chrome.storage.local` and shows the same word of the day as `dist/word-of-day.json`.
+
+```bash
+npm run build:ext   # dist-extension/, load it at chrome://extensions with Load unpacked
+npm run test:ext    # Playwright loads the built extension into Chromium
+npm run pack:ext    # stressprompter-extension.zip for the Chrome Web Store
+```
+
+The build also writes `dist/word-of-day.json`: today and the next 30 days from `src/core/data/daily.ts`, for a future home-screen widget.
+
 ## Pro license codes
 
 ```bash
