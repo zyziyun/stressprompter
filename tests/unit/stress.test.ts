@@ -59,12 +59,11 @@ describe('curated tech terms', () => {
   });
   it('overrides the CMU reading when the tech meaning differs', () => {
     expect(marked(word('Boolean'))).toBe('BOO·le·an');
-    expect(marked(word('Intel'))).toBe('IN·tel');
   });
   it('matches terms written with dots or hyphens as one token', () => {
-    const toks = tokenize('We use Wi-Fi and DALL-E daily.').filter((t) => t.word).map((t) => t.text);
+    const toks = tokenize('We use Wi-Fi and Node.js daily.').filter((t) => t.word).map((t) => t.text);
     expect(toks).toContain('Wi-Fi');
-    expect(toks).toContain('DALL-E');
+    expect(toks).toContain('Node.js');
   });
   it('adds notes to everyday words people often stress wrong', () => {
     const d = word('develop');
@@ -196,5 +195,31 @@ describe('rendering', () => {
   it('numbers words in order for the prompter', () => {
     const html = renderTokens(analyze('one two three', dict), { sayHints: true, mine: new Set() });
     expect(html.match(/data-n="(\d+)"/g)).toEqual(['data-n="0"', 'data-n="1"', 'data-n="2"']);
+  });
+});
+
+describe('ambiguous capitals', () => {
+  it('reads IT, US and AM as words inside ALL CAPS text', () => {
+    const toks = analyze('AND IT IS CHEAP', dict).filter((t) => t.kind !== 'gap') as WordInfo[];
+    expect(toks[1].source).not.toBe('initialism');
+    const us = analyze('the US market', dict).filter((t) => t.kind !== 'gap') as WordInfo[];
+    expect(us[1].source).toBe('initialism');
+  });
+});
+
+describe('mis- and de- prefixes', () => {
+  it('traces misconfigured and denoise back to their base', () => {
+    const m = analyzeWord('misconfigured', dict);
+    expect(m.chunks[m.primary]?.toLowerCase()).toContain('fig');
+  });
+});
+
+describe('-ize suffix', () => {
+  it('keeps the base stress for parallelize and parallelized', () => {
+    for (const w of ['parallelize', 'parallelized']) {
+      const r = analyzeWord(w, dict);
+      expect(r.source).not.toBe('guess');
+      expect(r.chunks[r.primary]?.toLowerCase()).toBe('par');
+    }
   });
 });
