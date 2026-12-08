@@ -24,7 +24,7 @@ describe('design tokens', () => {
     ['ok on ok-bg', light.ok, light['ok-bg'], 4.5],
     ['error on card', light.error, light.card, 4.5],
     ['line-strong border on card', light['line-strong'], light.card, 1.3],
-    ['focus ring on paper', light.focus, light.paper, 2.0],
+    ['focus ring on paper', light.focus, light.paper, 3],
     ['guess on card (large type)', light.guess, light.card, 3],
     ['dark ink on bg', dark.ink, dark.bg, 4.5],
     ['dark ink-2 on panel', dark['ink-2'], dark.panel, 4.5],

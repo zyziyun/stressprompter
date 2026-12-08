@@ -25,7 +25,7 @@ export const light = {
   ink: s(sand, 12), 'ink-2': s(sand, 11), guess: s(sand, 9),
   stress: s(tomato, 11), 'stress-bg': s(tomato, 3), 'stress-hover': s(tomato, 12), 'stress-line': s(tomato, 6),
   say: s(sand, 12), pair: s(sand, 12), flag: s(amber, 12), 'flag-bg': s(amber, 3),
-  ok: s(green, 12), 'ok-bg': s(green, 3), error: s(red, 11), focus: s(tomato, 8),
+  ok: s(green, 12), 'ok-bg': s(green, 3), error: s(red, 11), focus: s(tomato, 9),
 } as const;
 
 /** Dark theme: the prompter and the preview of it. */

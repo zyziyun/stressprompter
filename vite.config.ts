@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { config } from './src/core/config.ts';
 import { LOCALES } from './src/core/i18n/index.ts';
 import { renderLocale } from './scripts/i18n-html.ts';
+import { light } from './src/core/tokens.ts';
 
 const PAGES: Record<string, string> = { 'index.html': '/', 'privacy.html': '/privacy.html', 'licenses.html': '/licenses.html' };
 
@@ -22,7 +23,7 @@ export default defineConfig({
     {
       // One place for the site and repo URLs: src/config.ts.
       name: 'site-urls',
-      transformIndexHtml: (html) => html.replaceAll('%SITE%', config.siteUrl).replaceAll('%REPO%', config.repoUrl),
+      transformIndexHtml: (html) => html.replaceAll('%SITE%', config.siteUrl).replaceAll('%REPO%', config.repoUrl).replaceAll('%THEME%', light.paper),
     },
     {
       // Dev server: serve /, /zh/, /fr/, /es/ and the static pages filled with the right locale.
@@ -71,8 +72,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f9f9f8',
-        theme_color: '#f9f9f8',
+        background_color: light.paper,
+        theme_color: light.paper,
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
