@@ -2,7 +2,7 @@
 
 A browser teleprompter for people who read English scripts as a second language. Paste a script and every long word shows its stressed syllable. Tech names like Kubernetes, Nginx and Vite show how to say them. The prompter scrolls at a fixed pace or follows your voice, with mirror mode and a live words-per-minute readout.
 
-Live: https://stressprompter.vercel.app
+Live: https://stressprompter.pages.dev
 
 ## What it does
 

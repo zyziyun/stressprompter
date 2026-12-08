@@ -2,7 +2,7 @@
 // Leave a value empty to hide that feature. Never commit private keys here.
 
 export const config = {
-  siteUrl: 'https://stressprompter.vercel.app',
+  siteUrl: 'https://stressprompter.pages.dev',
 
   // PayPal link for the Pro unlock and for tips, for example
   // 'https://www.paypal.com/paypalme/YOURNAME/9' or a hosted button link.

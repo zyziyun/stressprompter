@@ -4,7 +4,7 @@ import { EXAMPLES } from '../../src/core/data/examples.ts';
 import { dailySchedule, dailyWord, dayNumber, termOfDay, EPOCH } from '../../src/core/data/daily.ts';
 import { longest } from '../../extension/src/selection.ts';
 
-const SITE = 'https://stressprompter.vercel.app';
+const SITE = 'https://stressprompter.pages.dev';
 const day = (i: number) => new Date(EPOCH + i * 86_400_000);
 
 describe('word of the day', () => {
