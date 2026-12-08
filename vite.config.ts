@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolve } from 'node:path';
+import { config } from './src/config.ts';
 
 export default defineConfig({
   build: {
@@ -14,6 +15,11 @@ export default defineConfig({
     },
   },
   plugins: [
+    {
+      // One place for the site and repo URLs: src/config.ts.
+      name: 'site-urls',
+      transformIndexHtml: (html) => html.replaceAll('%SITE%', config.siteUrl).replaceAll('%REPO%', config.repoUrl),
+    },
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
@@ -38,7 +44,7 @@ export default defineConfig({
         globIgnores: ['og.png', 'words/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/words\//, /^\/privacy/, /^\/licenses/, /^\/_vercel/],
+        navigateFallbackDenylist: [/^\/words\//, /^\/privacy/, /^\/licenses/, /^\/404/, /^\/health/, /^\/_vercel/],
       },
     }),
   ],

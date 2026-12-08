@@ -1,25 +1,4 @@
-:root {
-  --paper: #f4efe4;
-  --card: #fffdf8;
-  --ink: #22201c;
-  --ink-2: #5a544a;
-  --line: #ddd2bd;
-  --line-strong: #c9bb9f;
-  --hover: #efe8da;
-  --stress: #b4231a;
-  --stress-bg: #fbe7e3;
-  --say: #155069;
-  --flag: #a16207;
-  --guess: #8c8577;
-  --pair: #6d28d9;
-  --focus: #1d4ed8;
-  --radius: 10px;
-  --wide: 1480px;
-  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --read: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
-  --ipa: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", "Segoe UI", sans-serif;
-  color-scheme: light;
-}
+@import './tokens.css';
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -205,6 +184,11 @@ body.card-open .ipa-hover .w[data-ipa]:hover::before { display: none; }
 /* ---------- how and FAQ ---------- */
 .how { margin-top: 56px; }
 .how h2 { font-family: var(--read); font-size: 1.8rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 16px; }
+.preview { margin: 0 0 22px; background: #1b1814; color: #f5efe6; border-radius: 16px; padding: 44px 6vw 26px; }
+.preview-text { font-family: var(--read); font-size: clamp(1.7rem, 3.4vw, 2.9rem); line-height: 1.9; margin: 0; }
+.preview .sy.p { color: #ffad8f; text-decoration: underline 0.08em; text-underline-offset: 0.16em; background: rgba(255, 138, 101, 0.16); border-radius: 0.12em; }
+.preview .hint { color: #7dd3c8; font-size: max(15px, 0.42em); }
+.preview figcaption { color: #b5ab9c; font-size: 1rem; margin-top: 12px; }
 .how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .how-grid article { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
 .how-grid h3 { margin: 0 0 8px; font-family: var(--read); font-size: 1.2rem; font-weight: 600; }

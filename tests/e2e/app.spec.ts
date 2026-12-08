@@ -1,3 +1,4 @@
+import { config } from '../../src/config.ts';
 import { test, expect, type Page } from '@playwright/test';
 
 const SCRIPT = 'Today we develop the hierarchy of our Kubernetes cluster behind Nginx.\nWe record every request, then the record goes to PostgreSQL.';
@@ -117,7 +118,7 @@ test('tech word pages are built with SEO tags', async ({ page }) => {
   await page.goto('/words/kubernetes/');
   await expect(page.locator('h1')).toHaveText('How to pronounce Kubernetes');
   await expect(page).toHaveTitle(/koo-ber-NET-eez/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://stressprompter.vercel.app/words/kubernetes/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${config.siteUrl}/words/kubernetes/`);
   await page.goto('/words/');
   expect(await page.locator('ul.grid a').count()).toBeGreaterThan(100);
 });
