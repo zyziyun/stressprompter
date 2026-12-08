@@ -50,7 +50,8 @@ function refresh(): void {
   $('#empty-state').hidden = !empty;
   if (empty) {
     marked.querySelector('.marked-body')?.remove();
-    stats.textContent = '';
+    // Keep the "paste a script first" hint if the dictionary finishes loading after a click.
+    if (!stats.textContent?.startsWith('Paste')) stats.textContent = '';
     tokens = [];
     return;
   }
