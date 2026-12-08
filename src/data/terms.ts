@@ -40,7 +40,7 @@ type Row = [word: string, syl: string | null, say: string, ipa: string, conf: Co
 const ROWS: Row[] = [
   // ---- tools, languages, platforms ----
   ['Kubernetes', 'Ku|ber|net|es', 'koo-ber-NET-eez', 'ˌkuːbərˈnɛtiːz', 'reference', wiki('Kubernetes'), 'tool', 'Many people say koo-ber-NET-iss. Either way the stress is on NET.', { ruby: true }],
-  ['Nginx', null, 'en-jin-EKS', 'ˌɛndʒɪnˈɛks', 'official', 'https://nginx.org/en/', 'tool', 'Said like "engine x". The project writes it as nginx ("engine x").'],
+  ['Nginx', null, 'en-jin-EKS', 'ˌɛndʒɪnˈɛks', 'official', 'https://nginx.org/en/', 'tool', 'Said like "engine x".'],
   ['Vite', null, 'VEET', 'vit', 'official', 'https://vite.dev/guide/', 'tool', 'French for "quick". Rhymes with street, not with bite.'],
   ['Vue', null, 'VYOO', 'vju', 'official', 'https://vuejs.org/guide/introduction.html', 'tool', 'Said exactly like the word "view".'],
   ['Django', null, 'JANG-oh', 'ˈdʒæŋɡoʊ', 'official', 'https://docs.djangoproject.com/en/stable/faq/general/', 'tool', 'The D is silent.'],
@@ -65,7 +65,6 @@ const ROWS: Row[] = [
   ['Grafana', 'Gra|fa|na', 'gruh-FAH-nuh', 'ɡrəˈfɑːnə', 'reference', wiki('Grafana'), 'tool'],
   ['Prometheus', 'Pro|me|the|us', 'pruh-MEE-thee-us', 'prəˈmiːθiəs', 'dictionary', CMU, 'tool'],
   ['Terraform', 'Ter|ra|form', 'TEHR-uh-form', 'ˈtɛrəfɔːrm', 'reference', wiki('Terraform_(software)'), 'tool'],
-  ['Docker', 'Dock|er', 'DOK-er', 'ˈdɑkər', 'dictionary', CMU, 'tool'],
   ['Jenkins', 'Jen|kins', 'JENG-kinz', 'ˈdʒɛŋkɪnz', 'dictionary', CMU, 'tool'],
   ['Maven', 'Ma|ven', 'MAY-vun', 'ˈmeɪvən', 'dictionary', CMU, 'tool'],
   ['Gradle', 'Gra|dle', 'GRAY-dul', 'ˈɡreɪdəl', 'reference', wiki('Gradle'), 'tool'],
@@ -89,10 +88,10 @@ const ROWS: Row[] = [
   ['Heroku', 'He|ro|ku', 'heh-ROH-koo', 'hɛˈroʊkuː', 'reference', wiki('Heroku'), 'tool'],
   ['Arduino', 'Ar|dui|no', 'ar-DWEE-noh', 'ɑːrˈdwiːnoʊ', 'reference', wiki('Arduino'), 'tool', 'Usually said as three syllables: ar-DWEE-noh.'],
   ['QEMU', null, 'KEE-moo', 'ˈkiːmuː', 'usage', wiki('QEMU'), 'tool', 'Both "kee-moo" and "Q E M U" are common.'],
-  ['Qt', null, 'KYOOT', 'kjuːt', 'official', wiki('Qt_(software)'), 'tool', 'Said like the word "cute".'],
+  ['Qt', null, 'KYOOT', 'kjuːt', 'reference', wiki('Qt_(software)'), 'tool', 'Said like the word "cute".'],
   ['LaTeX', null, 'LAH-tek', 'ˈlɑːtɛk', 'reference', wiki('LaTeX'), 'tool', 'The X is a Greek chi, so it ends in a k sound, not "latex" like gloves.'],
   ['GNOME', null, 'guh-NOHM', 'ɡəˈnoʊm', 'reference', wiki('GNOME'), 'tool', 'The project says guh-NOME. Plain "nome" is also heard.'],
-  ['GNU', null, 'guh-NOO', 'ɡnuː', 'official', 'https://www.gnu.org/gnu/pronunciation.html', 'tool', 'One syllable with a hard g: g-noo.'],
+  ['GNU', null, 'GNOO', 'ɡnuː', 'official', 'https://www.gnu.org/gnu/pronunciation.html', 'tool', 'One syllable. Say the hard g, then "noo".'],
   ['GIMP', null, 'GIMP', 'ɡɪmp', 'reference', wiki('GIMP'), 'tool', 'Hard g.'],
   ['Wi-Fi', 'Wi-|Fi', 'WHY-fy', 'ˈwaɪfaɪ', 'reference', wiki('Wi-Fi'), 'tool', undefined, { match: ['wifi'] }],
   ['sudo', null, 'SOO-doo', 'ˈsuːduː', 'usage', wiki('Sudo'), 'cs', 'From "superuser do", so SOO-doo. SOO-doh is also common.'],
@@ -107,22 +106,16 @@ const ROWS: Row[] = [
   ['Azure', 'A|zure', 'AZH-er', 'ˈæʒər', 'dictionary', CMU, 'company', 'Stress the first syllable. The z sounds like the s in "measure".'],
 
   // ---- companies ----
-  ['Nvidia', 'Nvi|di|a', 'en-VID-ee-uh', 'ɛnˈvɪdiə', 'dictionary', CMU, 'company', 'Starts with "en". The stress is on VID.'],
+  ['Nvidia', 'N|vid|i|a', 'en-VID-ee-uh', 'ɛnˈvɪdiə', 'reference', wiki('Nvidia'), 'company', 'Starts with "en". The stress is on VID.', { ruby: true }],
   ['Huawei', null, 'HWAH-way', 'ˈhwɑːweɪ', 'reference', wiki('Huawei'), 'company', 'Not "hoo-a-wei". Two syllables.'],
   ['Xiaomi', null, 'SHAO-mee', 'ˈʃaʊmi', 'reference', wiki('Xiaomi'), 'company', 'Xiao sounds like "shao", rhyming with "now".'],
   ['Tencent', 'Ten|cent', 'TEN-sent', 'ˈtɛnsɛnt', 'reference', wiki('Tencent'), 'company'],
   ['Qualcomm', 'Qual|comm', 'KWAHL-kom', 'ˈkwɑlkɑm', 'dictionary', CMU, 'company'],
   ['Intel', 'In|tel', 'IN-tel', 'ˈɪntɛl', 'reference', wiki('Intel'), 'company', 'The company stresses the first syllable.'],
-  ['Oracle', 'Or|a|cle', 'OR-uh-kul', 'ˈɔrəkəl', 'dictionary', CMU, 'company'],
   ['Adobe', 'A|do|be', 'uh-DOH-bee', 'əˈdoʊbi', 'dictionary', CMU, 'company', 'Three syllables. The final e is said.'],
   ['Palantir', 'Pa|lan|tir', 'PAL-un-teer', 'ˈpælənˌtɪər', 'reference', wiki('Palantir_Technologies'), 'company'],
-  ['Pinterest', 'Pin|terest', 'PIN-trest', 'ˈpɪntrəst', 'dictionary', CMU, 'company'],
-  ['Salesforce', 'Sales|force', 'SAYLZ-fors', 'ˈseɪlzˌfɔrs', 'dictionary', CMU, 'company'],
   ['Microsoft', 'Mi|cro|soft', 'MY-kroh-soft', 'ˈmaɪkroʊˌsɔft', 'reference', wiki('Microsoft'), 'company'],
-  ['YouTube', 'You|Tube', 'YOO-toob', 'ˈjuːtjuːb', 'dictionary', CMU, 'company'],
   ['Safari', 'Sa|fa|ri', 'suh-FAR-ee', 'səˈfɑri', 'dictionary', CMU, 'tool'],
-  ['Firefox', 'Fi|re|fox', 'FY-er-foks', 'ˈfaɪərfɑks', 'dictionary', CMU, 'tool'],
-  ['Chromium', 'Chro|mi|um', 'KROH-mee-um', 'ˈkroʊmiəm', 'dictionary', CMU, 'tool'],
   ['ByteDance', 'Byte|Dance', 'BITE-dans', 'ˈbaɪtdæns', 'reference', wiki('ByteDance'), 'company'],
   ['Alibaba', 'A|li|ba|ba', 'AL-ih-bah-buh', 'ˈælɪbɑːbə', 'reference', wiki('Alibaba_Group'), 'company'],
   ['Kaggle', 'Kag|gle', 'KAG-ul', 'ˈkæɡəl', 'reference', wiki('Kaggle'), 'company'],
@@ -187,7 +180,6 @@ const ROWS: Row[] = [
   ['Fibonacci', 'Fi|bo|nac|ci', 'fib-uh-NAH-chee', 'ˌfɪbəˈnɑtʃi', 'dictionary', CMU, 'cs'],
   ['Turing', 'Tur|ing', 'TOOR-ing', 'ˈtʊrɪŋ', 'dictionary', CMU, 'cs'],
   ['lambda', 'lamb|da', 'LAM-duh', 'ˈlæmdə', 'dictionary', CMU, 'cs', 'The b is silent.'],
-  ['sigmoid', 'sig|moid', 'SIG-moyd', 'ˈsɪɡmɔɪd', 'dictionary', CMU, 'ai'],
 
   // ---- everyday tech words people often stress wrong ----
   ['develop', 'de|vel|op', 'dih-VEL-up', '', 'dictionary', CMU, 'word', 'Stress the second syllable. Not DE-ve-lop.'],
@@ -204,25 +196,19 @@ const ROWS: Row[] = [
   ['asynchronous', 'a|syn|chro|nous', 'ay-SING-kruh-nus', '', 'dictionary', CMU, 'word'],
   ['authentication', 'au|then|ti|ca|tion', 'aw-then-tih-KAY-shun', '', 'dictionary', CMU, 'word'],
   ['infrastructure', 'in|fra|struc|ture', 'in-fruh-STRUK-cher', '', 'dictionary', CMU, 'word', 'CMU puts the main beat on STRUC. Many speakers also lean on IN.'],
-  ['interface', 'in|ter|face', 'IN-ter-face', '', 'dictionary', CMU, 'word'],
   ['integer', 'in|te|ger', 'IN-tuh-jer', '', 'dictionary', CMU, 'word', 'Soft g, as in "gem".'],
   ['parameter', 'pa|ram|e|ter', 'puh-RAM-uh-ter', '', 'dictionary', CMU, 'word', 'Stress RAM, not the first or last syllable.'],
-  ['variable', 'var|i|a|ble', 'VEHR-ee-uh-bul', '', 'dictionary', CMU, 'word'],
   ['inference', 'in|fer|ence', 'IN-fer-ens', '', 'dictionary', CMU, 'word', 'Inference stresses IN, but infer stresses FER.'],
   ['embedding', 'em|bed|ding', 'em-BED-ing', '', 'dictionary', CMU, 'word'],
   ['generative', 'gen|er|a|tive', 'JEN-er-uh-tiv', '', 'dictionary', CMU, 'word', 'Stress the first syllable. Not gen-er-A-tive.'],
   ['retrieval', 're|trie|val', 'rih-TREE-vul', '', 'dictionary', CMU, 'word'],
   ['latency', 'la|ten|cy', 'LAY-ten-see', '', 'dictionary', CMU, 'word', 'Long a, as in "late".'],
   ['heuristic', 'heu|ris|tic', 'hyoo-RIS-tik', '', 'dictionary', CMU, 'word'],
-  ['entropy', 'en|tro|py', 'EN-truh-pee', '', 'dictionary', CMU, 'word'],
   ['stochastic', 'sto|chas|tic', 'stuh-KAS-tik', '', 'dictionary', CMU, 'word', 'Ch is a k sound.'],
   ['deterministic', 'de|ter|min|is|tic', 'dih-tur-mih-NIS-tik', '', 'dictionary', CMU, 'word'],
-  ['gradient', 'gra|di|ent', 'GRAY-dee-ent', '', 'dictionary', CMU, 'word'],
   ['hallucination', 'hal|lu|ci|na|tion', 'huh-loo-sih-NAY-shun', '', 'dictionary', CMU, 'word'],
   ['orchestration', 'or|ches|tra|tion', 'or-kuh-STRAY-shun', '', 'dictionary', CMU, 'word', 'Ch is a k sound.'],
   ['evaluation', 'e|val|u|a|tion', 'ih-val-yoo-AY-shun', '', 'dictionary', CMU, 'word'],
-  ['benchmark', 'bench|mark', 'BENCH-mark', '', 'dictionary', CMU, 'word'],
-  ['throughput', 'through|put', 'THROO-put', '', 'dictionary', CMU, 'word'],
   ['photography', 'pho|tog|ra|phy', 'fuh-TOG-ruh-fee', '', 'dictionary', CMU, 'word', 'Photo stresses PHO, photography stresses TOG.'],
   ['career', 'ca|reer', 'kuh-REER', '', 'dictionary', CMU, 'word', 'Stress the second syllable. Not CA-reer.'],
   ['hotel', 'ho|tel', 'hoh-TEL', '', 'dictionary', CMU, 'word', 'Stress the second syllable.'],
@@ -231,15 +217,9 @@ const ROWS: Row[] = [
   ['comfortable', 'com|for|ta|ble', 'KUM-fer-tuh-bul', '', 'dictionary', CMU, 'word', 'Often said in three syllables: KUMF-ter-bul.'],
   ['interesting', 'in|ter|est|ing', 'IN-trest-ing', '', 'dictionary', CMU, 'word', 'Stress the first syllable. Often three syllables: IN-trest-ing.'],
   ['colleague', 'col|league', 'KOL-eeg', '', 'dictionary', CMU, 'word', 'Two syllables, stress the first.'],
-  ['recipe', 'rec|i|pe', 'RES-uh-pee', '', 'dictionary', CMU, 'word', 'Three syllables. The final e is said.'],
-  ['chaos', 'cha|os', 'KAY-os', '', 'dictionary', CMU, 'word', 'Ch is a k sound.'],
-  ['compatible', 'com|pat|i|ble', 'kum-PAT-uh-bul', '', 'dictionary', CMU, 'word'],
   ['contribute', 'con|trib|ute', 'kun-TRIB-yoot', '', 'dictionary', CMU, 'word', 'Stress TRIB, not CON.'],
   ['distribute', 'dis|trib|ute', 'dih-STRIB-yoot', '', 'dictionary', CMU, 'word', 'Stress TRIB, not DIS.'],
-  ['priority', 'pri|or|i|ty', 'pry-OR-uh-tee', '', 'dictionary', CMU, 'word'],
-  ['ecosystem', 'e|co|sys|tem', 'EE-koh-sis-tum', '', 'dictionary', CMU, 'word'],
   ['entrepreneur', 'en|tre|pre|neur', 'on-truh-pruh-NUR', '', 'dictionary', CMU, 'word', 'The beat is on the last syllable.'],
-  ['semantic', 'se|man|tic', 'sih-MAN-tik', '', 'dictionary', CMU, 'word'],
   ['academic', 'ac|a|dem|ic', 'ak-uh-DEM-ik', '', 'dictionary', CMU, 'word', 'Academy stresses CAD, academic stresses DEM.'],
   ['demonstrate', 'dem|on|strate', 'DEM-un-strayt', '', 'dictionary', CMU, 'word', 'Stress the first syllable. Not de-MON-strate.'],
   ['specific', 'spe|cif|ic', 'spuh-SIF-ik', '', 'dictionary', CMU, 'word'],
@@ -247,6 +227,27 @@ const ROWS: Row[] = [
   ['paradigm', 'par|a|digm', 'PEHR-uh-dime', '', 'dictionary', CMU, 'word', 'The g is silent. Ends like "dime".'],
   ['schedule', 'sched|ule', 'SKEJ-ool', '', 'dictionary', CMU, 'word', 'SKEJ-ool in the US, SHED-yool in the UK.'],
   ['facade', 'fa|cade', 'fuh-SAHD', '', 'dictionary', CMU, 'word', 'The c is an s sound. Two syllables.'],
+
+  // ---- added after build review: common AI and dev words ----
+  ['iOS', null, 'eye-oh-ESS', 'ˌaɪoʊˈɛs', 'reference', wiki('IOS'), 'tool', 'Said as three letters, I O S. Not like the Greek island.'],
+  ['macOS', null, 'mak-oh-ESS', 'ˌmækoʊˈɛs', 'reference', wiki('MacOS'), 'tool', 'Mac, then the letters O S.'],
+  ['Node.js', null, 'nohd-jay-ESS', 'ˌnoʊdˌdʒeɪˈɛs', 'reference', wiki('Node.js'), 'tool', 'Node, then the letters J S.'],
+  ['Next.js', null, 'nekst-jay-ESS', 'ˌnɛkstˌdʒeɪˈɛs', 'reference', wiki('Next.js'), 'tool', 'Next, then the letters J S.'],
+  ['.NET', null, 'dot-NET', 'ˌdɑtˈnɛt', 'official', 'https://dotnet.microsoft.com/en-us/learn/dotnet/what-is-dotnet', 'tool', 'Said "dot net".'],
+  ['C++', null, 'see-plus-PLUS', 'ˌsiːplʌsˈplʌs', 'reference', wiki('C%2B%2B'), 'tool', 'Said "C plus plus".'],
+  ['C#', null, 'see-SHARP', 'ˌsiːˈʃɑːrp', 'official', 'https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/', 'tool', 'Said "C sharp", like the musical note.'],
+  ['k8s', null, 'KAYTS', 'keɪts', 'usage', 'https://kubernetes.io/docs/concepts/overview/', 'tool', 'Short for Kubernetes: K, eight letters, s. Many people say "kates", many just say Kubernetes.'],
+  ['gRPC', null, 'jee-ar-pee-SEE', 'ˌdʒiːˌɑːrˌpiːˈsiː', 'reference', wiki('GRPC'), 'tool', 'Four letters: G R P C.'],
+  ['PyPI', null, 'pie-pee-EYE', 'ˌpaɪˌpiːˈaɪ', 'official', 'https://pypi.org/help/', 'tool', 'Said "pie pea eye", which keeps it apart from PyPy.'],
+  ['npm', null, 'en-pee-EM', 'ˌɛnˌpiːˈɛm', 'reference', wiki('Npm'), 'tool', 'Three letters: N P M.'],
+  ['MongoDB', null, 'MONG-goh-dee-bee', 'ˈmɑŋɡoʊˌdiːˌbiː', 'reference', wiki('MongoDB'), 'tool', 'Mongo, then the letters D B.'],
+  ['GraphQL', null, 'GRAF-kyoo-el', 'ˈɡræfˌkjuːˌɛl', 'reference', wiki('GraphQL'), 'tool', 'Graph, then the letters Q L.'],
+  ['agentic', 'a|gen|tic', 'ay-JEN-tik', 'eɪˈdʒɛntɪk', 'reference', mw('agentic'), 'ai', 'Stress JEN. Agent stresses A, agentic moves it.'],
+  ['fine-tune', 'fine-|tune', 'fine-TOON', 'ˌfaɪnˈtuːn', 'reference', mw('fine-tune'), 'ai', 'Both parts are strong; the second is a little stronger.', { match: ['finetune'] }],
+  ['eval', 'e|val', 'ee-VAL', 'iˈvæl', 'usage', wiki('Eval'), 'ai', 'Short for evaluation. Most people say ee-VAL; some say EE-val.'],
+  ['tokenizer', 'to|ken|iz|er', 'TOH-kuh-nye-zer', 'ˈtoʊkəˌnaɪzər', 'reference', mw('tokenize'), 'ai', 'Built on token: stress stays on TO.'],
+  ['tokenize', 'to|ken|ize', 'TOH-kuh-nize', 'ˈtoʊkəˌnaɪz', 'reference', mw('tokenize'), 'ai'],
+  ['algorithmic', 'al|go|rith|mic', 'al-guh-RITH-mik', 'ˌælɡəˈrɪðmɪk', 'reference', mw('algorithmic'), 'word', 'Algorithm stresses AL, algorithmic moves the beat to RITH.'],
 ];
 
 export const TERMS: Term[] = ROWS.map(([word, syl, say, ipa, conf, src, cat, note, extra]) => {
@@ -267,5 +268,11 @@ export const TERMS: Term[] = ROWS.map(([word, syl, say, ipa, conf, src, cat, not
 });
 
 export function slugOf(word: string): string {
-  return word.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return word
+    .toLowerCase()
+    .replace(/\+/g, '-plus')
+    .replace(/#/g, '-sharp')
+    .replace(/^\./, 'dot-')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
