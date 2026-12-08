@@ -81,6 +81,8 @@ export const es: Messages = {
   'pit.title': 'Mis palabras difíciles',
   'pit.drill': 'Hoja de práctica',
   'pit.words': 'Mis palabras',
+  'pit.practice': 'Practicar',
+  'doc.drill': 'Práctica: mis palabras difíciles',
   'pit.empty': 'Toca cualquier palabra del guion marcado y elige "Añadir a mis difíciles" para reunir las palabras que quieres practicar.',
   'pit.remove': 'Quitar {word}',
   'ad.label': 'Publicidad',

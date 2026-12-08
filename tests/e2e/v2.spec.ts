@@ -82,3 +82,15 @@ test('health and 404 pages exist', async ({ page, request }) => {
   await page.goto('/404.html');
   await expect(page.locator('h1')).toHaveText('This page does not exist');
 });
+
+test('pitfall words can be practiced for free in the prompter', async ({ page }) => {
+  await page.locator('#script-input').fill('We deploy Kubernetes today.');
+  await page.locator('.marked-body .w', { hasText: 'Kubernetes' }).click();
+  await page.locator('#card [data-c="pit"]').click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Practice these' }).click();
+  await expect(page.locator('#prompter')).toBeVisible();
+  await expect(page.locator('#prompter .p-text')).toContainText('Each service runs');
+  await page.locator('#prompter .p-exit').click();
+  await expect(page.locator('#script-input')).toHaveValue(/Each service runs/);
+});

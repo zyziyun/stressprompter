@@ -81,6 +81,8 @@ export const zh: Messages = {
   'pit.title': '我的易错词',
   'pit.drill': '练习单',
   'pit.words': '我的词',
+  'pit.practice': '练这些词',
+  'doc.drill': '练习：我的易错词',
   'pit.empty': '在标注好的稿子里点任意一个词，选择“加入易错词”，就能把想练的词收集起来。',
   'pit.remove': '移除 {word}',
   'ad.label': '广告',

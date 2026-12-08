@@ -81,6 +81,8 @@ export const fr: Messages = {
   'pit.title': 'Mes mots pièges',
   'pit.drill': 'Fiche d’exercice',
   'pit.words': 'Mes mots',
+  'pit.practice': 'M’entraîner',
+  'doc.drill': 'Exercice : mes mots pièges',
   'pit.empty': 'Touchez un mot dans le texte marqué et choisissez « Ajouter à mes pièges » pour réunir les mots à travailler.',
   'pit.remove': 'Retirer {word}',
   'ad.label': 'Publicité',

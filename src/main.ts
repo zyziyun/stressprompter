@@ -263,6 +263,23 @@ document.addEventListener('click', (e) => {
       printMarked(tokens, titleOf(input.value));
       track('export_pdf');
       break;
+    case 'practice-pitfalls': {
+      const list = store.pitfalls();
+      if (!list.length) { nudgePitfalls(); break; }
+      // Each word three times, then a sentence with it when the word has one.
+      const text = list.map((p) => {
+        const term = TERMS.find((x) => x.word.toLowerCase() === p.key || x.match?.includes(p.key));
+        const line = `${p.text}. ${p.text}. ${p.text}.`;
+        return term && EXAMPLES[term.word] ? `${line}\n${EXAMPLES[term.word]}` : line;
+      }).join('\n\n');
+      doc = { id: newId(), title: t('doc.drill'), text, updated: Date.now() };
+      input.value = text;
+      store.saveCurrent(doc);
+      refresh();
+      track('practice_pitfalls', { words: list.length });
+      startPrompter();
+      break;
+    }
     case 'export-drill':
       if (!isPro) { pro.open(t('pro.reasonDrill')); break; }
       if (!store.pitfalls().length) { nudgePitfalls(); break; }

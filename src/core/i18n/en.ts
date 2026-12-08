@@ -82,6 +82,8 @@ export const en = {
   'pit.title': 'My pitfall words',
   'pit.drill': 'Drill sheet',
   'pit.words': 'My words',
+  'pit.practice': 'Practice these',
+  'doc.drill': 'Drill: my pitfall words',
   'pit.empty': 'Tap any word in the marked script and choose "Add to my pitfalls" to collect the words you want to drill.',
   'pit.remove': 'Remove {word}',
   'ad.label': 'Advertisement',
