@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from '../../src/core/i18n/en.ts';
-import { LOCALES, MESSAGES, detectLocale, localePath, makeT, stripLocale, fillTemplate, hreflangTags } from '../../src/core/i18n/index.ts';
+import { LOCALES, MESSAGES, detectLocale, localePath, makeT, stripLocale, fillTemplate } from '../../src/core/i18n/index.ts';
+import { hreflangTags } from '../../scripts/i18n-html.ts';
 import { TERMS } from '../../src/core/data/terms.ts';
 import { noteFor } from '../../src/core/i18n/notes.ts';
 

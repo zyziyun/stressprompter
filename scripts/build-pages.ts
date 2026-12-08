@@ -7,7 +7,9 @@ import { config } from '../src/core/config.ts';
 import { TERMS, TERMS_CHECKED, slugOf, type Term, type Category } from '../src/core/data/terms.ts';
 import { EXAMPLES } from '../src/core/data/examples.ts';
 import { Dictionary, analyze, analyzeWord, type WordInfo } from '../src/core/lib/stress.ts';
-import { LOCALES, LOCALE_TAGS, makeT, localePath, hreflangTags, switcherHtml, langLinksHtml, bootScript, type Locale, type MessageKey } from '../src/core/i18n/index.ts';
+import { LOCALES, LOCALE_TAGS, makeT, localePath, type Locale, type MessageKey } from '../src/core/i18n/index.ts';
+import { hreflangTags, switcherHtml, langLinksHtml, bootScript } from './i18n-html.ts';
+import { light } from '../src/core/tokens.ts';
 import { noteFor } from '../src/core/i18n/notes.ts';
 import { renderTokens } from '../src/ui/render.ts';
 
@@ -71,7 +73,7 @@ ${bootScript(locale, false)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="StressPrompter"><meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}/og.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f9f9f8">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="${light.paper}">
 ${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : ''}
 <style>${css}</style></head><body>
 <header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
