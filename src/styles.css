@@ -104,7 +104,7 @@ ruby.w { white-space: nowrap; }
 .w.pair.verb::after { content: "V"; }
 .w.mine { background: var(--stress-bg); }
 ruby.w { ruby-position: over; }
-ruby.w rt { font-size: 0.6em; color: var(--say); font-weight: 650; letter-spacing: 0.02em; text-transform: none; }
+ruby.w rt { padding: 0 0.35em; font-size: 0.6em; color: var(--say); font-weight: 650; letter-spacing: 0.02em; text-transform: none; }
 .term:not(ruby) .sy { color: inherit; }
 .w.term .sy.p { color: var(--stress); }
 body.card-open .ipa-hover .w[data-ipa]:hover::before { display: none; }
