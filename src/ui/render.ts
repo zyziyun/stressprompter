@@ -23,6 +23,7 @@ export function wordClasses(t: WordInfo, mine: Set<string>, markAll = true): str
   if (t.source === 'term' || t.source === 'custom') c.push('term');
   if (t.term && t.term.conf === 'dictionary') c.push('flag');
   if (t.source === 'guess' && t.syllables > 1) c.push('guess');
+  if (t.source === 'unverified') c.push('unverified');
   if (t.pair) c.push('pair', t.pair.chosen);
   if (mine.has(t.key)) c.push('mine');
   return c.join(' ');

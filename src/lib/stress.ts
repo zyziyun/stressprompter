@@ -1,3 +1,4 @@
+import { UNVERIFIED } from '../data/unverified.ts';
 // Turns script text into tokens with stress information.
 // Pure logic: no DOM, so it runs in unit tests and in the browser.
 
@@ -6,7 +7,7 @@ import { splitWord, guessSplit } from './syllabify.ts';
 import { TERMS, type Term } from '../data/terms.ts';
 import { PAIR_DEFAULT } from '../data/heteronyms.ts';
 
-export type Source = 'term' | 'cmu' | 'guess' | 'initialism' | 'custom';
+export type Source = 'term' | 'cmu' | 'guess' | 'initialism' | 'custom' | 'unverified';
 
 export interface Reading {
   chunks: string[]; // concatenation equals the token text
@@ -270,6 +271,21 @@ function fromPrefix(text: string, norm: string, dict: Dictionary, custom: Map<st
   return null;
 }
 
+/** ByteDance-style names: read each capitalized part, stress the first part as in English compounds. */
+function fromCamelCase(text: string, dict: Dictionary, custom: Map<string, CustomWord> | undefined, depth: number): WordInfo | null {
+  if (!/^[A-Z]?[a-z]+(?:[A-Z][a-z]+)+$/.test(text)) return null;
+  const parts = text.match(/[A-Z]?[a-z]+/g)!;
+  const infos = parts.map((p) => analyzeWord(p, dict, custom, depth + 1));
+  if (infos.some((i) => i.source !== 'cmu')) return null;
+  const chunks = infos.flatMap((i) => (i.chunks.length ? i.chunks : [i.text]));
+  const first = infos[0];
+  return {
+    kind: 'word', text, key: text.toLowerCase(), chunks, primary: Math.max(0, first.primary), secondary: [],
+    ipa: infos.every((i) => i.ipa) ? infos.map((i) => i.ipa.replace(/ˈ/g, '')).join('').replace(/^/, 'ˈ') : '',
+    source: 'cmu', syllables: infos.reduce((n, i) => n + i.syllables, 0), hearable: true, derivedFrom: parts.join(' + '),
+  };
+}
+
 /** Use the curated split for dictionary terms when it agrees with CMU's syllable count. */
 function curatedChunks(text: string, t: Term | undefined, syllables: number): string[] | null {
   if (!t?.syl || t.syl.length !== syllables) return null;
@@ -297,6 +313,10 @@ export function analyzeWord(text: string, dict: Dictionary, custom?: Map<string,
     return { ...base, ...r, source: 'term', syllables: sayStress(term.say).parts.length, say: term.say, ruby: !term.syl || !!term.ruby, term, hearable: false };
   }
 
+  if (UNVERIFIED.has(key) && !(term && term.conf === 'dictionary')) {
+    return { ...base, chunks: [text], primary: -1, secondary: [], ipa: '', source: 'unverified', syllables: 1, hearable: false };
+  }
+
   const isCaps = /^[A-Z]{2,5}s?$/.test(text) && !/^[A-Z]s$/.test(text);
   const looked = dict.lookup(key);
   if (isCaps) {
@@ -312,6 +332,12 @@ export function analyzeWord(text: string, dict: Dictionary, custom?: Map<string,
     const syllables = stressPattern(looked[0]).length;
     const curated = curatedChunks(text, term, syllables);
     if (curated) readings[0] = { ...readings[0], chunks: curated };
+    else if (/^[A-Z]?[a-z]+(?:[A-Z][a-z]+)+$/.test(text) && depth < 2) {
+      // LinkedIn, YouTube: when the capitals line up with the syllables, split there.
+      const parts = text.match(/[A-Z]?[a-z]+/g)!;
+      const split = parts.flatMap((p) => analyzeWord(p, dict, custom, depth + 1).chunks);
+      if (split.length === syllables && split.join('') === text) readings.forEach((r) => (r.chunks = split));
+    }
     const info: WordInfo = { ...base, ...readings[0], source: 'cmu', syllables, hearable: true, term };
     if (term) info.say = term.say;
     if (readings.length === 2) info.pair = { noun: readings[0], verb: readings[1], chosen: 'noun', guessed: true };
@@ -321,6 +347,8 @@ export function analyzeWord(text: string, dict: Dictionary, custom?: Map<string,
   if (depth < 2) {
     const derived = fromSuffix(text, norm, dict, custom, depth) ?? fromPrefix(text, norm, dict, custom, depth);
     if (derived) return derived;
+    const compound = fromCamelCase(text, dict, custom, depth);
+    if (compound) return compound;
   }
 
   const r = guessReading(text);

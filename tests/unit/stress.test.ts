@@ -223,3 +223,17 @@ describe('-ize suffix', () => {
     }
   });
 });
+
+describe('names without a source', () => {
+  it('leaves unsourced brand names unmarked instead of guessing', () => {
+    for (const w of ['Ollama', 'Grafana', 'ByteDance', 'OpenAI']) {
+      const r = analyzeWord(w, dict);
+      expect(r.source).toBe('unverified');
+      expect(r.primary).toBe(-1);
+    }
+  });
+  it('splits camel-case names at the capitals', () => {
+    expect(word('LinkedIn').chunks).toEqual(['Linked', 'In']);
+    expect(word('HubSpot').primary).toBe(0);
+  });
+});
