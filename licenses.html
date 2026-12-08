@@ -1,26 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{LANG}}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Licenses and data sources | StressPrompter</title>
-  <meta name="description" content="Data sources behind StressPrompter: the CMU Pronouncing Dictionary and a sourced list of tech word pronunciations." />
-  <link rel="canonical" href="%SITE%/licenses.html" />
+  <title>{{lic.title}}</title>
+  <meta name="description" content="{{lic.desc}}" />
+  <link rel="canonical" href="%SITE%{{PATH}}" />
+  {{HREFLANG}}
+  {{BOOT}}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="StressPrompter" />
-  <meta property="og:title" content="Licenses | StressPrompter" />
-  <meta property="og:url" content="%SITE%/licenses.html" />
+  <meta property="og:title" content="{{lic.title}}" />
+  <meta property="og:url" content="%SITE%{{PATH}}" />
   <meta property="og:image" content="%SITE%/og.png" />
   <meta name="theme-color" content="#f9f9f8" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/src/page.css" />
 </head>
 <body class="page">
-  <header class="page-top"><a href="/" class="brand-sm">Stress<b>Prompter</b></a></header>
+  <header class="page-top"><a href="{{@/}}" class="brand-sm">Stress<b>Prompter</b></a>{{LANG_SWITCH}}</header>
   <main class="page-main">
-    <h1>Licenses and data sources</h1>
-    <h2>CMU Pronouncing Dictionary</h2>
-    <p>Word stress and IPA for everyday English come from the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a>, converted into a compact file at build time. Its license follows.</p>
+    <h1>{{lic.h1}}</h1>
+    <h2>{{lic.cmuH}}</h2>
+    <p>{{lic.cmuP}}</p>
     <pre class="license">Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without
@@ -54,10 +56,11 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
-    <h2>Tech word list</h2>
-    <p>The tech and AI word list was written for StressPrompter. Each entry links to its source: the project's own documentation where one exists, a reference work with IPA otherwise, or the CMU dictionary for everyday words. No other pronunciation site's data was copied. See <a href="/words/">all tech words</a>.</p>
-    <h2>StressPrompter</h2>
-    <p>The app's own code is MIT licensed. <a href="%REPO%">Source on GitHub</a>.</p>
+    <h2>{{lic.listH}}</h2>
+    <p>{{lic.listP}}</p>
+    <h2>{{lic.appH}}</h2>
+    <p>{{lic.appP}}</p>
   </main>
+  <footer class="page-foot"><p class="langs">{{LANG_LINKS}}</p></footer>
 </body>
 </html>

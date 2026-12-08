@@ -1,6 +1,8 @@
 // Print views for Pro exports. The browser's own "Save as PDF" makes the file,
 // so nothing is uploaded anywhere.
 import type { Token, WordInfo } from '../core/lib/stress.ts';
+import { t, locale } from './i18n.ts';
+import { noteFor } from '../core/i18n/notes.ts';
 import { renderTokens, esc, chunksHtml } from './render.ts';
 
 const root = () => document.getElementById('print-root') as HTMLDivElement;
@@ -28,8 +30,8 @@ export function printMarked(tokens: Token[], title: string): void {
   const seen = new Set<string>();
   const notes = words.filter((w) => (w.source === 'term' || w.term) && !seen.has(w.key) && seen.add(w.key));
   const glossary = notes.length
-    ? `<h2>Words to watch</h2><table class="pr-gloss"><thead><tr><th>Word</th><th>Say it</th><th>IPA</th><th>Note</th></tr></thead><tbody>${notes
-        .map((w) => `<tr><td>${chunksHtml(w)}</td><td>${esc(w.say ?? '')}</td><td>${w.ipa ? `/${esc(w.ipa)}/` : ''}</td><td>${esc(w.term?.note ?? '')}</td></tr>`)
+    ? `<h2>${t('print.watch')}</h2><table class="pr-gloss"><thead><tr><th>${t('print.word')}</th><th>${t('print.say')}</th><th>${t('print.ipa')}</th><th>${t('print.note')}</th></tr></thead><tbody>${notes
+        .map((w) => `<tr><td>${chunksHtml(w)}</td><td>${esc(w.say ?? '')}</td><td>${w.ipa ? `/${esc(w.ipa)}/` : ''}</td><td>${esc(w.term ? noteFor(locale, w.term) : '')}</td></tr>`)
         .join('')}</tbody></table>`
     : '';
   printNow(
@@ -41,10 +43,10 @@ export function printMarked(tokens: Token[], title: string): void {
 
 export function printDrill(words: WordInfo[]): void {
   printNow(
-    `<article class="pr-doc"><header><h1>My pitfall words</h1><p>Say each word three times slowly, then once in a sentence of your own. Hit the bold syllable a little longer and louder.</p></header>
-      <table class="pr-drill"><thead><tr><th>Word</th><th>Say it</th><th>IPA</th><th>Your sentence</th></tr></thead><tbody>${words
+    `<article class="pr-doc"><header><h1>${t('print.drillTitle')}</h1><p>${t('print.drillIntro')}</p></header>
+      <table class="pr-drill"><thead><tr><th>${t('print.word')}</th><th>${t('print.say')}</th><th>${t('print.ipa')}</th><th>${t('print.yours')}</th></tr></thead><tbody>${words
         .map((w) => `<tr><td>${chunksHtml(w)}</td><td>${esc(w.say ?? '')}</td><td>${w.ipa ? `/${esc(w.ipa)}/` : ''}</td><td class="pr-line"></td></tr>`)
         .join('')}</tbody></table></article>`,
-    'Pitfall drill sheet',
+    t('print.drillDoc'),
   );
 }

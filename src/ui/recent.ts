@@ -1,6 +1,7 @@
 import { config } from '../core/config.ts';
 import { store } from './store.ts';
 import { esc } from './render.ts';
+import { t, locale } from './i18n.ts';
 import type { AppContext } from './context.ts';
 
 /** The Recent menu: scripts kept on this device. */
@@ -8,14 +9,14 @@ export function setupRecent(ctx: AppContext, menu: HTMLElement, button: HTMLElem
   function render(): void {
     const list = store.recent();
     if (!list.length) {
-      menu.innerHTML = '<p class="menu-empty">Scripts you write are kept here, on this device only.</p>';
+      menu.innerHTML = `<p class="menu-empty">${t('recent.empty')}</p>`;
       return;
     }
     menu.innerHTML =
       list
-        .map((d) => `<div class="menu-item"><button type="button" data-open="${d.id}"><b>${esc(d.title)}</b><small>${new Date(d.updated).toLocaleString()}</small></button><button type="button" class="menu-del" data-del="${d.id}" aria-label="Delete ${esc(d.title)}">Delete</button></div>`)
+        .map((d) => `<div class="menu-item"><button type="button" data-open="${d.id}"><b>${esc(d.title)}</b><small>${new Date(d.updated).toLocaleString(locale)}</small></button><button type="button" class="menu-del" data-del="${d.id}" aria-label="${esc(t('recent.deleteLabel', { title: d.title }))}">${t('recent.delete')}</button></div>`)
         .join('') +
-      (ctx.isPro() ? '' : `<p class="menu-empty">Free keeps your last ${config.freeRecentScripts} scripts. <button type="button" class="inline-btn" data-action="open-pro">Pro keeps ${config.proRecentScripts}</button>.</p>`);
+      (ctx.isPro() ? '' : `<p class="menu-empty">${t('recent.limit', { free: config.freeRecentScripts, pro: config.proRecentScripts })}</p>`);
   }
   function setOpen(open: boolean): void {
     menu.hidden = !open;

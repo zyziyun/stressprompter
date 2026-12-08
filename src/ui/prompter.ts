@@ -4,6 +4,7 @@ import type { Token, WordInfo } from '../core/lib/stress.ts';
 import { Follower, PaceMeter } from '../core/lib/follow.ts';
 import { spaceHints } from './hints.ts';
 import { renderTokens } from './render.ts';
+import { t } from './i18n.ts';
 import type { Settings } from './store.ts';
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
@@ -65,32 +66,32 @@ export class Prompter {
     this.root.innerHTML = `
       <div class="p-scroller" tabindex="-1">
         <div class="p-pad-top"></div>
-        <div class="p-text">${renderTokens(this.o.tokens, { sayHints: this.s.sayHints, mine: this.o.mine, markAll: this.s.markAll })}</div>
-        <div class="p-pad-bottom"><p class="p-end">End of script</p></div>
+        <div class="p-text">${renderTokens(this.o.tokens, { sayHints: this.s.sayHints, mine: this.o.mine, markAll: this.s.markAll, t })}</div>
+        <div class="p-pad-bottom"><p class="p-end">${t('p.end')}</p></div>
       </div>
       <div class="p-line" aria-hidden="true"></div>
-      <div class="p-bar" role="toolbar" aria-label="Prompter controls">
-        <button type="button" class="p-btn p-play" data-p="play" aria-label="Start">Start</button>
+      <div class="p-bar" role="toolbar" aria-label="${t('p.controls')}">
+        <button type="button" class="p-btn p-play" data-p="play" aria-label="${t('p.start')}">${t('p.start')}</button>
         <div class="p-group">
-          <button type="button" class="p-btn" data-p="slower" aria-label="Slower">−</button>
-          <span class="p-readout" aria-live="off"><b class="p-wpm">${this.s.wpm}</b> <span class="p-unit">wpm target</span></span>
-          <button type="button" class="p-btn" data-p="faster" aria-label="Faster">+</button>
+          <button type="button" class="p-btn" data-p="slower" aria-label="${t('p.slower')}">−</button>
+          <span class="p-readout" aria-live="off"><b class="p-wpm">${this.s.wpm}</b> <span class="p-unit">${t('p.unitTarget')}</span></span>
+          <button type="button" class="p-btn" data-p="faster" aria-label="${t('p.faster')}">+</button>
         </div>
         <span class="p-pace" aria-live="polite"></span>
         <div class="p-extra" id="p-extra">
-          <div class="p-group" role="radiogroup" aria-label="Scroll mode">
-            <button type="button" class="p-btn p-mode" data-p="mode-fixed" role="radio">Fixed pace</button>
-            <button type="button" class="p-btn p-mode" data-p="mode-voice" role="radio" ${voiceOk ? '' : 'disabled title="Voice follow needs Chrome or Edge"'}>Voice follow <small>beta</small></button>
+          <div class="p-group" role="radiogroup" aria-label="${t('p.mode')}">
+            <button type="button" class="p-btn p-mode" data-p="mode-fixed" role="radio">${t('p.fixed')}</button>
+            <button type="button" class="p-btn p-mode" data-p="mode-voice" role="radio" ${voiceOk ? '' : `disabled title="${t('p.voiceNeeds')}"`}>${t('p.voice')} <small>${t('p.beta')}</small></button>
           </div>
           <div class="p-group">
-            <button type="button" class="p-btn" data-p="smaller" aria-label="Smaller text">A−</button>
-            <button type="button" class="p-btn" data-p="bigger" aria-label="Bigger text">A+</button>
-            <button type="button" class="p-btn" data-p="mirror" aria-pressed="${this.s.mirror}">Mirror</button>
-            <button type="button" class="p-btn" data-p="restart" aria-label="Back to the top">Top</button>
+            <button type="button" class="p-btn" data-p="smaller" aria-label="${t('p.smaller')}">A−</button>
+            <button type="button" class="p-btn" data-p="bigger" aria-label="${t('p.bigger')}">A+</button>
+            <button type="button" class="p-btn" data-p="mirror" aria-pressed="${this.s.mirror}">${t('p.mirror')}</button>
+            <button type="button" class="p-btn" data-p="restart" aria-label="${t('p.topLabel')}">${t('p.top')}</button>
           </div>
         </div>
-        <button type="button" class="p-btn p-more" data-p="more" aria-expanded="false" aria-controls="p-extra">More</button>
-        <button type="button" class="p-btn p-exit" data-p="close">Exit</button>
+        <button type="button" class="p-btn p-more" data-p="more" aria-expanded="false" aria-controls="p-extra">${t('p.more')}</button>
+        <button type="button" class="p-btn p-exit" data-p="close">${t('p.exit')}</button>
         <p class="p-note" hidden></p>
       </div>`;
     this.root.hidden = false;
@@ -146,9 +147,9 @@ export class Prompter {
     const note = this.root.querySelector<HTMLParagraphElement>('.p-note')!;
     if (this.s.mode === 'voice') {
       note.hidden = false;
-      note.textContent = 'Voice follow beta: your browser sends microphone audio to its speech service to turn it into text. Your script stays on this device.';
+      note.textContent = t('p.voiceNote');
     } else note.hidden = true;
-    this.root.querySelector('.p-unit')!.textContent = this.s.mode === 'voice' ? 'wpm target' : 'wpm scroll';
+    this.root.querySelector('.p-unit')!.textContent = this.s.mode === 'voice' ? t('p.unitTarget') : t('p.unitScroll');
   }
 
   private onClick = (e: Event) => {
@@ -237,8 +238,8 @@ export class Prompter {
     this.playing = true;
     this.lastFrame = performance.now();
     const btn = this.root.querySelector<HTMLButtonElement>('.p-play')!;
-    btn.textContent = 'Pause';
-    btn.setAttribute('aria-label', 'Pause');
+    btn.textContent = t('p.pause');
+    btn.setAttribute('aria-label', t('p.pause'));
     if (this.s.mode === 'voice') this.startVoice();
     this.wake();
   }
@@ -247,7 +248,7 @@ export class Prompter {
     if (!this.playing) return;
     this.playing = false;
     const btn = this.root.querySelector<HTMLButtonElement>('.p-play');
-    if (btn) { btn.textContent = 'Start'; btn.setAttribute('aria-label', 'Start'); }
+    if (btn) { btn.textContent = t('p.start'); btn.setAttribute('aria-label', t('p.start')); }
     this.stopVoice();
     this.root.classList.remove('idle');
   }
@@ -270,7 +271,7 @@ export class Prompter {
     };
     r.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        this.showPace('Microphone blocked. Allow it in the address bar, or use Fixed pace.', true);
+        this.showPace(t('p.micBlocked'), true);
         this.pause();
       }
     };
@@ -303,9 +304,9 @@ export class Prompter {
       target = this.follower?.position ?? 0;
       const live = this.pace.wpm(now);
       if (this.playing) {
-        if (live === null) this.showPace('Listening…');
-        else if (live > this.s.wpm + 15) this.showPace(`${live} wpm, slow down a little`, true);
-        else this.showPace(`${live} wpm`);
+        if (live === null) this.showPace(t('p.listening'));
+        else if (live > this.s.wpm + 15) this.showPace(t('p.slowDown', { wpm: live }), true);
+        else this.showPace(t('p.wpm', { wpm: live }));
       }
     } else {
       if (this.playing) this.virtualIndex = Math.min(this.words.length - 1, this.virtualIndex + (this.s.wpm / 60) * dt);

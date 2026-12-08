@@ -18,6 +18,7 @@ import { setupRecent } from './ui/recent.ts';
 import { setupProDialog, setupCustomDialog } from './ui/dialogs.ts';
 import { setupMoney } from './ui/money.ts';
 import { $ } from './ui/dom.ts';
+import { t } from './ui/i18n.ts';
 import type { AppContext } from './ui/context.ts';
 
 const input = $<HTMLTextAreaElement>('#script-input');
@@ -51,7 +52,7 @@ function refresh(): void {
   if (empty) {
     marked.querySelector('.marked-body')?.remove();
     // Keep the "paste a script first" hint if the dictionary finishes loading after a click.
-    if (!stats.textContent?.startsWith('Paste')) stats.textContent = '';
+    if (stats.textContent !== t('stats.pasteFirst')) stats.textContent = '';
     tokens = [];
     return;
   }
@@ -62,7 +63,7 @@ function refresh(): void {
     body.className = 'marked-body';
     marked.appendChild(body);
   }
-  body.innerHTML = renderTokens(tokens, { sayHints: settings.sayHints, mine: mineSet(), markAll: settings.markAll });
+  body.innerHTML = renderTokens(tokens, { sayHints: settings.sayHints, mine: mineSet(), markAll: settings.markAll, t });
   marked.classList.toggle('dots', settings.dots);
   marked.classList.toggle('ipa-hover', settings.ipaHover);
   spaceHints(body);
@@ -71,14 +72,13 @@ function refresh(): void {
 
 function summary(words: WordInfo[]): string {
   const n = words.length;
-  const plural = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
   const terms = new Set(words.filter((w) => w.source === 'term').map((w) => w.key)).size;
   const pairs = words.filter((w) => w.pair).length;
   const guesses = words.filter((w) => w.source === 'guess' && w.syllables > 1).length;
-  const parts = [plural(n, 'word'), `about ${formatDuration(n, settings.wpm)} at ${settings.wpm} wpm`];
-  if (terms) parts.push(plural(terms, 'tech name'));
-  if (pairs) parts.push(plural(pairs, 'noun/verb word'));
-  if (guesses && dictReady) parts.push(plural(guesses, 'guess', 'guesses'));
+  const parts = [t('stats.words', { n }), t('stats.time', { time: formatDuration(n, settings.wpm), wpm: settings.wpm })];
+  if (terms) parts.push(t('stats.terms', { n: terms }));
+  if (pairs) parts.push(t('stats.pairs', { n: pairs }));
+  if (guesses && dictReady) parts.push(t('stats.guesses', { n: guesses }));
   return parts.join(' · ');
 }
 
@@ -89,7 +89,7 @@ function renderPitfalls(): void {
     .map((p) => {
       const info = analyze(p.text, dict).find((t): t is WordInfo => t.kind === 'word');
       const shown = info ? chunksHtml(info) : esc(p.text);
-      return `<li class="chip"><span class="chip-word">${shown}</span>${info?.say ? `<small>${esc(info.say)}</small>` : ''}<button type="button" data-remove="${esc(p.key)}" aria-label="Remove ${esc(p.text)}">×</button></li>`;
+      return `<li class="chip"><span class="chip-word">${shown}</span>${info?.say ? `<small>${esc(info.say)}</small>` : ''}<button type="button" data-remove="${esc(p.key)}" aria-label="${esc(t('pit.remove', { word: p.text }))}">×</button></li>`;
     })
     .join('');
 }
@@ -184,7 +184,7 @@ function applyReadingView(): void {
   document.body.classList.toggle('reading-view', settings.readingView);
   const btn = $('[data-action="reading-view"]');
   btn.setAttribute('aria-pressed', String(settings.readingView));
-  btn.textContent = settings.readingView ? 'Show script' : 'Hide script';
+  btn.textContent = settings.readingView ? t('ws.show') : t('ws.hide');
 }
 
 // ---------- actions ----------
@@ -193,7 +193,7 @@ let prompter: Prompter | null = null;
 function startPrompter(): void {
   if (!input.value.trim()) {
     input.focus();
-    stats.textContent = 'Paste or type a script first.';
+    stats.textContent = t('stats.pasteFirst');
     return;
   }
   card.hide();
@@ -216,7 +216,7 @@ function loadSample(id?: string): void {
   const sample = SAMPLES.find((s) => s.id === id) ?? SAMPLES[(at + 1) % SAMPLES.length];
   if (input.value.trim() && at < 0) doc = { id: newId(), title: '', text: '', updated: Date.now() };
   input.value = sample.text;
-  doc = { ...doc, text: sample.text, title: `Sample: ${sample.title}`, updated: Date.now() };
+  doc = { ...doc, text: sample.text, title: t('doc.sample', { title: sample.title }), updated: Date.now() };
   store.saveCurrent(doc);
   refresh();
   track('sample', { id: sample.id });
@@ -256,21 +256,21 @@ document.addEventListener('click', (e) => {
       pro.open();
       break;
     case 'export-pdf':
-      if (!input.value.trim()) { stats.textContent = 'Paste or type a script first.'; break; }
-      if (!isPro) { pro.open('Export PDF is part of Pro.'); break; }
+      if (!input.value.trim()) { stats.textContent = t('stats.pasteFirst'); break; }
+      if (!isPro) { pro.open(t('pro.reasonPdf')); break; }
       clearTimeout(renderTimer);
       refresh();
       printMarked(tokens, titleOf(input.value));
       track('export_pdf');
       break;
     case 'export-drill':
-      if (!isPro) { pro.open('The drill sheet is part of Pro.'); break; }
+      if (!isPro) { pro.open(t('pro.reasonDrill')); break; }
       if (!store.pitfalls().length) { nudgePitfalls(); break; }
       printDrill(store.pitfalls().map((p) => analyze(p.text, dict).find((t): t is WordInfo => t.kind === 'word')!).filter(Boolean));
       track('export_drill');
       break;
     case 'open-custom':
-      if (!isPro) { pro.open('My words is part of Pro.'); break; }
+      if (!isPro) { pro.open(t('pro.reasonWords')); break; }
       custom.open();
       break;
   }
@@ -303,7 +303,7 @@ async function loadDictionary(): Promise<void> {
     renderPitfalls();
     document.body.dataset.dict = 'ready';
   } catch {
-    dictStatus.textContent = 'The pronunciation dictionary did not load. Check your connection and reload. Tech names still work.';
+    dictStatus.textContent = t('dict.error');
     dictStatus.classList.add('error');
   }
 }
@@ -316,7 +316,7 @@ function practiceFromUrl(): void {
   history.replaceState(null, '', location.pathname);
   if (!term || !EXAMPLES[term.word]) return;
   const text = EXAMPLES[term.word];
-  doc = { id: newId(), title: `Practice: ${term.word}`, text, updated: Date.now() };
+  doc = { id: newId(), title: t('doc.practice', { word: term.word }), text, updated: Date.now() };
   store.saveCurrent(doc);
   track('practice', { word: term.word });
 }

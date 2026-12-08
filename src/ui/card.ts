@@ -3,20 +3,16 @@ import { store } from './store.ts';
 import { track } from './analytics.ts';
 import { PAIR_LABELS } from '../core/data/heteronyms.ts';
 import { esc, chunksHtml } from './render.ts';
+import { t as tr, locale } from './i18n.ts';
+import type { MessageKey } from '../core/i18n/index.ts';
+import { noteFor } from '../core/i18n/notes.ts';
+import type { Term } from '../core/data/terms.ts';
+
+const noteOf = (term: Term) => noteFor(locale, term);
 import type { AppContext } from './context.ts';
 
-const SOURCE_LABEL: Record<string, string> = {
-  cmu: 'CMU Pronouncing Dictionary',
-  guess: 'Not in the dictionary. The stress is a guess from the spelling.',
-  initialism: 'Said letter by letter, with the stress on the last letter.',
-  custom: 'From your own word list.',
-  unverified: 'No source states how this name is said, so it is left unmarked.',
-};
-const CONF_LABEL: Record<string, string> = {
-  official: 'Official: the project or company says this',
-  reference: 'Reference: from a published source with IPA',
-  usage: 'Usage varies: no official answer',
-  dictionary: 'CMU Pronouncing Dictionary',
+const SOURCE_KEY: Record<string, MessageKey> = {
+  cmu: 'src.cmu', guess: 'src.guess', initialism: 'src.initialism', custom: 'src.custom', unverified: 'src.unverified',
 };
 
 /** The pop-up card for one word: syllables, respelling, IPA, source, noun or verb, pitfalls. */
@@ -34,28 +30,29 @@ export function setupCard(ctx: AppContext, card: HTMLElement) {
     let source = '';
     if (t.term && t.term.conf !== 'dictionary') {
       const host = new URL(t.term.src).hostname.replace(/^www\./, '');
-      source = `${esc(CONF_LABEL[t.term.conf])}. Source: <a href="${esc(t.term.src)}" target="_blank" rel="noopener">${esc(host)}</a>`;
-    } else source = esc(SOURCE_LABEL[t.source] ?? '');
-    if (t.derivedFrom && t.derivedFrom.toLowerCase() !== t.key) source += ` Built from <b>${esc(t.derivedFrom)}</b>.`;
-    const labels = PAIR_LABELS[t.key] ?? ['noun', 'verb'];
+      source = `${esc(tr(`conf.${t.term.conf}` as MessageKey))}. ${tr('card.source')} <a href="${esc(t.term.src)}" target="_blank" rel="noopener">${esc(host)}</a>`;
+    } else source = SOURCE_KEY[t.source] ? esc(tr(SOURCE_KEY[t.source])) : '';
+    if (t.derivedFrom && t.derivedFrom.toLowerCase() !== t.key) source += ` ${tr('card.builtFrom', { word: esc(t.derivedFrom) })}`;
+    const labels = PAIR_LABELS[t.key] ?? [tr('card.noun'), tr('card.verb')];
     const pair = t.pair
-      ? `<div class="c-pair" role="group" aria-label="Choose the reading">
+      ? `<div class="c-pair" role="group" aria-label="${esc(tr('card.chooseReading'))}">
           <button type="button" data-c="noun" aria-pressed="${t.pair.chosen === 'noun'}">${chunksHtml({ ...t, ...t.pair.noun })} <small>${esc(labels[0])}</small></button>
           <button type="button" data-c="verb" aria-pressed="${t.pair.chosen === 'verb'}">${chunksHtml({ ...t, ...t.pair.verb })} <small>${esc(labels[1])}</small></button>
-        </div><p class="c-small">${t.pair.guessed ? 'Picked from the words around it. Tap the right one to lock it in.' : 'You chose this reading.'}</p>`
+        </div><p class="c-small">${t.pair.guessed ? tr('card.pairGuessed') : tr('card.pairChosen')}</p>`
       : '';
     const canHear = t.hearable && 'speechSynthesis' in window;
     card.innerHTML = `
-      <button type="button" class="c-close" data-c="close" aria-label="Close">×</button>
+      <button type="button" class="c-close" data-c="close" aria-label="${esc(tr('card.close'))}">×</button>
       <p class="c-word" id="card-word">${syl}</p>
-      ${t.say ? `<p class="c-say">Say it: <b>${esc(t.say)}</b></p>` : ''}
+      ${t.say ? `<p class="c-say">${tr('card.sayIt')} <b>${esc(t.say)}</b></p>` : ''}
+      ${t.term?.wrong ? `<p class="c-wrong">${esc(tr('card.wrong', { wrong: t.term.wrong }))}</p>` : ''}
       ${t.ipa ? `<p class="c-ipa">/${esc(t.ipa)}/</p>` : ''}
-      ${t.term?.note ? `<p class="c-note">${esc(t.term.note)}</p>` : ''}
+      ${t.term?.note ? `<p class="c-note">${esc(noteOf(t.term))}</p>` : ''}
       ${pair}
       <p class="c-src">${source}</p>
       <div class="c-actions">
-        ${canHear ? '<button type="button" data-c="hear">Hear it</button>' : t.say ? '<span class="c-small">Browser voices often get names like this wrong, so follow the respelling.</span>' : ''}
-        <button type="button" data-c="pit">${mine ? 'Remove from pitfalls' : 'Add to my pitfalls'}</button>
+        ${canHear ? `<button type="button" data-c="hear">${tr('card.hear')}</button>` : t.say ? `<span class="c-small">${tr('card.noVoice')}</span>` : ''}
+        <button type="button" data-c="pit">${mine ? tr('card.removePit') : tr('card.addPit')}</button>
       </div>`;
     card.hidden = false;
     document.body.classList.add('card-open');

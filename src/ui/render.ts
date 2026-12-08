@@ -1,9 +1,11 @@
 import type { Token, WordInfo } from '../core/lib/stress.ts';
+import { makeT, type T } from '../core/i18n/index.ts';
 
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export interface RenderOptions { sayHints: boolean; mine: Set<string>; markAll?: boolean }
+export interface RenderOptions { sayHints: boolean; mine: Set<string>; markAll?: boolean; t?: T }
+const EN = makeT('en');
 
 /**
  * Smart marking skips two-syllable words stressed on the first syllable
@@ -40,9 +42,9 @@ export function chunksHtml(t: WordInfo): string {
 }
 
 /** What a screen reader hears for a word: the word, then where the stress is. */
-export function spokenLabel(t: WordInfo, quiet: boolean): string {
-  if (t.say && (t.ruby || t.source === 'term')) return `${t.text}, say ${t.say}`;
-  if (!quiet && t.chunks.length > 1 && t.primary >= 0) return `${t.text}, stress on ${t.chunks[t.primary]}`;
+export function spokenLabel(t: WordInfo, quiet: boolean, tr: T = EN): string {
+  if (t.say && (t.ruby || t.source === 'term')) return tr('aria.say', { word: t.text, say: t.say });
+  if (!quiet && t.chunks.length > 1 && t.primary >= 0) return tr('aria.stress', { word: t.text, syl: t.chunks[t.primary] });
   return t.text;
 }
 
@@ -57,7 +59,7 @@ export function renderTokens(tokens: Token[], opts: RenderOptions): string {
     }
     const cls = wordClasses(t, opts.mine, opts.markAll ?? true);
     const ipa = t.ipa ? ` data-ipa="/${esc(t.ipa)}/"` : '';
-    const label = spokenLabel(t, cls.includes('quiet'));
+    const label = spokenLabel(t, cls.includes('quiet'), opts.t);
     const attrs = `class="${cls}" data-i="${i}" data-n="${n++}"${ipa} role="button" tabindex="-1" aria-label="${esc(label)}"`;
     if (t.say && t.ruby && opts.sayHints) {
       html += `<span ${attrs.replace('class="', 'class="hinted ')}>${chunksHtml(t)}<span class="hint" aria-hidden="true">${esc(t.say)}</span></span>`;
