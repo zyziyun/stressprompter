@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { TERMS, slugOf } from '../../src/core/data/terms.ts';
+import { EXAMPLES } from '../../src/core/data/examples.ts';
+import { UNVERIFIED } from '../../src/core/data/unverified.ts';
 import { parseArpabet, stressPattern } from '../../src/core/lib/phonemes.ts';
 
 const cmu = new Map<string, string>();
@@ -12,9 +14,9 @@ const sayParts = (s: string) => s.split(/[- ]/).filter(Boolean);
 const capsIndex = (s: string) => sayParts(s).findIndex((p) => p === p.toUpperCase() && /[A-Z]/.test(p));
 
 describe('curated term list', () => {
-  it('stays at or under 200 entries', () => {
-    expect(TERMS.length).toBeLessThanOrEqual(200);
-    expect(TERMS.length).toBeGreaterThan(100);
+  it('stays between 250 and 400 entries', () => {
+    expect(TERMS.length).toBeLessThanOrEqual(400);
+    expect(TERMS.length).toBeGreaterThanOrEqual(250);
   });
 
   it.each(TERMS.map((t) => [t.word, t] as const))('%s has a source, a confidence label and one stressed part', (_w, t) => {
@@ -53,4 +55,41 @@ describe('curated term list', () => {
     }
     expect(bad).toEqual([]);
   });
+
+  it('has one example sentence per term and none left over', () => {
+    const words = new Set(TERMS.map((t) => t.word));
+    for (const t of TERMS) expect(EXAMPLES[t.word]?.trim(), t.word).toBeTruthy();
+    expect(Object.keys(EXAMPLES).filter((w) => !words.has(w))).toEqual([]);
+  });
+
+  it('uses each term inside its own example, without em-dashes', () => {
+    for (const t of TERMS) {
+      const ex = EXAMPLES[t.word] ?? '';
+      expect(ex.toLowerCase(), t.word).toContain(t.word.toLowerCase());
+      expect(ex, t.word).not.toMatch(/[\u2014\u2013]/);
+    }
+  });
+
+  it('keeps wrong versions different from the right one and stressed once', () => {
+    for (const t of TERMS.filter((x) => x.wrong !== undefined)) {
+      const w = t.wrong!;
+      expect(w, t.word).not.toBe('');
+      expect(w, t.word).not.toBe(t.say);
+      expect(sayParts(w).filter((p) => p === p.toUpperCase() && /[A-Z]/.test(p)), t.word).toHaveLength(1);
+    }
+  });
+
+  it('dates every added entry as an ISO day', () => {
+    for (const t of TERMS.filter((x) => x.added !== undefined)) expect(t.added, t.word).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('does not list a curated term as unverified', () => {
+    const clash = TERMS.filter((t) => UNVERIFIED.has(t.word.toLowerCase())).map((t) => t.word);
+    expect(clash).toEqual([]);
+  });
+
+  it('keeps notes free of em-dashes', () => {
+    for (const t of TERMS) if (t.note) expect(t.note, t.word).not.toMatch(/[\u2014\u2013]/);
+  });
 });
+
