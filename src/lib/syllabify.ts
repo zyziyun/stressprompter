@@ -157,11 +157,16 @@ function leftShare(cluster: string, leftStressedChecked: boolean, next = ''): nu
     if (STAY_LEFT.has(u) || u === "'") return u.length;
     return leftStressedChecked ? u.length : 0;
   }
-  // Double letters split down the middle: com-mit, hap-pen.
+  // Double letters split down the middle: com-mit, hap-pen, ad-dress, mid-dle.
+  if (units[0] === units[1] && units[0].length === 1) return 1;
   const last = units[units.length - 1];
   const prev = units[units.length - 2];
-  // A stressed short vowel keeps one consonant: pho-TOG-ra-phy.
-  if (leftStressedChecked) return cluster.length - last.length;
+  // A stressed short vowel keeps one consonant: pho-TOG-ra-phy, in-crease, con-tro.
+  if (leftStressedChecked) {
+    if (units.length === 2) return units[0].length;
+    if (STRONG_ONSETS.has(prev + last)) return cluster.length - (prev + last).length;
+    return cluster.length - last.length;
+  }
   const onset3 = units.length >= 3 ? units.slice(-3).join('') : '';
   if (STRONG_ONSETS.has(onset3) && units.length > 3) return cluster.length - onset3.length;
   if (STRONG_ONSETS.has(prev + last) && prev !== last && !STAY_LEFT.has(prev)) {
@@ -191,7 +196,7 @@ export function splitWord(word: string, phones: Phone[]): string[] | null {
   const vowels = phones.filter((p) => p.stress >= 0);
   const n = vowels.length;
   if (n <= 1) return [word];
-  const w = word.toLowerCase();
+  const w = word.toLowerCase().replace(/’/g, "'");
   if (!/^[a-z']+$/.test(w)) return null;
 
   // Final silent e first, so "create" becomes cre-ate rather than crea-te.
@@ -223,7 +228,7 @@ export function splitWord(word: string, phones: Phone[]): string[] | null {
  * Uses the same vowel-group rules without a target count.
  */
 export function guessSplit(word: string): string[] {
-  const w = word.toLowerCase();
+  const w = word.toLowerCase().replace(/’/g, "'");
   if (!/^[a-z']+$/.test(w)) return [word];
   const nuc = findNuclei(w);
   if (nuc.length > 1) dropSilentE(w, nuc, true);
