@@ -1,11 +1,14 @@
-// After `vite build`: one static page per curated term, the /words/ index, a 404 page,
-// /health.json, sitemap.xml and robots.txt. Runs in Node with type stripping.
+// After `vite build`: static word pages, topic pages and the word index in every locale,
+// plus a 404 page, /health.json, sitemap.xml, robots.txt and data/terms.json.
+// Runs in Node with type stripping.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { config } from '../src/core/config.ts';
 import { TERMS, TERMS_CHECKED, slugOf, type Term, type Category } from '../src/core/data/terms.ts';
 import { EXAMPLES } from '../src/core/data/examples.ts';
 import { Dictionary, analyze, analyzeWord, type WordInfo } from '../src/core/lib/stress.ts';
+import { LOCALES, LOCALE_TAGS, makeT, localePath, hreflangTags, switcherHtml, langLinksHtml, bootScript, type Locale, type MessageKey } from '../src/core/i18n/index.ts';
+import { noteFor } from '../src/core/i18n/notes.ts';
 import { renderTokens } from '../src/ui/render.ts';
 
 const SITE = config.siteUrl;
@@ -14,6 +17,7 @@ const dict = new Dictionary(readFileSync(`public/dict/${dictFile}`, 'utf8'));
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const minify = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '').replace(/\s*([{}:;,])\s*/g, '$1');
 const css = minify(readFileSync('src/tokens.css', 'utf8') + readFileSync('src/word-page.css', 'utf8'));
+const suggestUrl = (word = '') => `${config.repoUrl}/issues/new?template=suggest-word.yml${word ? `&title=${encodeURIComponent(`Word: ${word}`)}` : ''}`;
 
 /** Last commit date for some paths, or today when git history is not available (shallow builds). */
 function changed(...paths: string[]): string {
@@ -24,146 +28,164 @@ function changed(...paths: string[]): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-const CAT: Record<Category, string> = {
-  tool: 'Tools and languages',
-  company: 'Companies',
-  ai: 'AI and machine learning',
-  cs: 'Computer science terms',
-  word: 'Everyday tech words people often stress wrong',
-};
-const CONF: Record<string, string> = {
-  dictionary: 'From the CMU Pronouncing Dictionary',
-  official: 'Official: the project or company says this',
-  reference: 'From a published reference with IPA',
-  usage: 'Usage varies. No official answer exists',
-};
-
-function layout(opts: { title: string; desc: string; path: string; body: string; jsonld?: object; noindex?: boolean }): string {
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(opts.title)}</title><meta name="description" content="${esc(opts.desc)}">
-${opts.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${opts.path}">`}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:type" content="article"><meta property="og:site_name" content="StressPrompter"><meta property="og:title" content="${esc(opts.title)}">
-<meta property="og:description" content="${esc(opts.desc)}"><meta property="og:url" content="${SITE}${opts.path}"><meta property="og:image" content="${SITE}/og.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f9f9f8">
-${opts.jsonld ? `<script type="application/ld+json">${JSON.stringify(opts.jsonld)}</script>` : ''}
-<style>${css}</style></head><body>
-<header class="top"><a class="brand" href="/">Stress<b>Prompter</b></a><a class="cta" href="/">Open the prompter</a></header>
-<main>${opts.body}</main>
-<footer><p>Everyday word stress comes from the CMU Pronouncing Dictionary, Carnegie Mellon University, BSD-style license. Tech words link to their own sources.</p><p><a href="/words/">All tech words</a> · <a href="/licenses.html">Licenses</a> · <a href="/privacy.html">Privacy</a></p></footer>
-</body></html>`;
-}
-
-function sylHtml(w: WordInfo): string {
-  if (w.chunks.length > 1) return w.chunks.map((c, i) => `<span class="${i === w.primary ? 'p' : ''}">${esc(c)}</span>`).join('<i>·</i>');
-  return `<span>${esc(w.text)}</span>`;
-}
-
+const ORDER: Category[] = ['tool', 'ai', 'company', 'cs', 'word'];
+const CAT_SLUG: Record<Category, string> = { tool: 'tools', ai: 'ai', company: 'companies', cs: 'computer-science', word: 'everyday-words' };
 const termsDate = TERMS_CHECKED;
-const pages: { path: string; lastmod: string }[] = [
-  { path: '/', lastmod: changed('index.html', 'src') },
-  { path: '/words/', lastmod: termsDate },
-  { path: '/privacy.html', lastmod: changed('privacy.html') },
-  { path: '/licenses.html', lastmod: changed('licenses.html') },
-];
 const byCat = new Map<Category, Term[]>();
 for (const t of TERMS) {
   if (!byCat.has(t.cat)) byCat.set(t.cat, []);
   byCat.get(t.cat)!.push(t);
 }
 
-for (const t of TERMS) {
-  const slug = slugOf(t.word);
-  const w = analyzeWord(t.word, dict);
-  const ipa = w.ipa || t.ipa;
-  const related = (byCat.get(t.cat) ?? []).filter((x) => x !== t).slice(0, 12);
-  const example = EXAMPLES[t.word];
-  const exampleHtml = renderTokens(analyze(example, dict), { sayHints: true, mine: new Set(), markAll: false });
-  const title = `How to pronounce ${t.word}: ${t.say} | StressPrompter`;
-  const desc = `${t.word} is said ${t.say}${ipa ? `, /${ipa}/` : ''}. ${t.note ?? 'See the stressed syllable, IPA, an example sentence and the source.'}`.slice(0, 300);
-  const path = `/words/${slug}/`;
-  const host = new URL(t.src).hostname.replace(/^www\./, '');
-  const body = `<p class="crumb"><a href="/words/">Tech words</a><span>·</span><span>${esc(CAT[t.cat])}</span></p>
-<h1>How to pronounce ${esc(t.word)}</h1>
-<div class="box">
-  <p class="big" aria-label="${esc(t.word)}, stressed syllable underlined">${sylHtml(w)}</p>
-  <p class="say">Say it: ${esc(t.say)}</p>
-  ${ipa ? `<p class="ipa">/${esc(ipa)}/</p>` : ''}
-</div>
-${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}
-<p class="src">${esc(CONF[t.conf])}. Source: <a href="${esc(t.src)}" rel="noopener">${esc(host)}</a>. <span class="updated">Source checked ${termsDate}.</span></p>
-<h2>Say it in a sentence</h2>
-<p class="example">${exampleHtml}</p>
-<div class="try"><p>Read this sentence in the prompter, or paste your own script with ${esc(t.word)} in it. Every long word shows its stress.</p><a class="cta" href="/?practice=${encodeURIComponent(slug)}">Practice this sentence</a></div>
-${related.length ? `<h2>More ${esc(CAT[t.cat].toLowerCase())}</h2><ul class="grid">${related.map((r) => `<li><a href="/words/${slugOf(r.word)}/">${esc(r.word)}<small>${esc(r.say)}</small></a></li>`).join('')}</ul>` : ''}`;
-  mkdirSync(`dist/words/${slug}`, { recursive: true });
-  writeFileSync(
-    `dist/words/${slug}/index.html`,
-    layout({
-      title,
-      desc,
-      path,
-      body,
-      jsonld: {
-        '@context': 'https://schema.org',
-        '@type': 'DefinedTerm',
-        name: t.word,
-        description: `Pronounced ${t.say}${ipa ? ` /${ipa}/` : ''}. ${t.note ?? ''}`.trim(),
-        inDefinedTermSet: `${SITE}/words/`,
-        url: `${SITE}${path}`,
-        dateModified: termsDate,
-      },
-    }),
-  );
-  pages.push({ path, lastmod: termsDate });
+type Extra = Term & { wrong?: string; added?: string };
+const pages: { path: string; lastmod: string }[] = [
+  { path: '/', lastmod: changed('index.html', 'src') },
+  { path: '/privacy.html', lastmod: changed('privacy.html') },
+  { path: '/licenses.html', lastmod: changed('licenses.html') },
+];
+
+function sylHtml(w: WordInfo): string {
+  if (w.chunks.length > 1) return w.chunks.map((c, i) => `<span class="${i === w.primary ? 'p' : ''}">${esc(c)}</span>`).join('<i>·</i>');
+  return `<span>${esc(w.text)}</span>`;
 }
 
-const order: Category[] = ['tool', 'ai', 'company', 'cs', 'word'];
-const indexBody = `<h1>How to pronounce tech words</h1>
-<p>${TERMS.length} tech and AI words that non-native speakers, and plenty of native speakers, often say wrong. Each page shows the stressed syllable, a plain respelling, IPA, an example sentence and where the pronunciation comes from. A name is only listed when a source states how it is said.</p>
-<p class="updated">Sources last checked ${termsDate}.</p>
-${order
-  .map((c) => `<h2>${esc(CAT[c])}</h2><ul class="grid">${(byCat.get(c) ?? []).map((t) => `<li><a href="/words/${slugOf(t.word)}/">${esc(t.word)}<small>${esc(t.say)}</small></a></li>`).join('')}</ul>`)
-  .join('')}`;
-mkdirSync('dist/words', { recursive: true });
-writeFileSync(
-  'dist/words/index.html',
-  layout({
-    title: 'How to pronounce tech words: Kubernetes, Nginx, Vite and more | StressPrompter',
-    desc: `How to say ${TERMS.length} tech and AI words, with the stressed syllable, a respelling, IPA, an example and a source for each.`,
-    path: '/words/',
-    body: indexBody,
-    jsonld: { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: 'Tech word pronunciations', url: `${SITE}/words/`, dateModified: termsDate },
-  }),
-);
+function write(path: string, html: string): void {
+  const dir = `dist${path}`;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}index.html`, html);
+}
 
-const picks = ['Kubernetes', 'Nginx', 'PostgreSQL', 'Vite', 'kubectl', 'Nvidia'].map((w) => TERMS.find((t) => t.word === w)).filter(Boolean) as Term[];
-writeFileSync(
-  'dist/404.html',
-  layout({
-    title: 'Page not found | StressPrompter',
-    desc: 'This page does not exist.',
-    path: '/404',
-    noindex: true,
-    body: `<h1>This page does not exist</h1><p>The link may be old, or a word page may have been removed because no source states how the name is said.</p>
-<div class="try"><p>Paste your script and every long word shows its stress.</p><a class="cta" href="/">Open the prompter</a></div>
-<h2>Popular tech words</h2><ul class="grid">${picks.map((t) => `<li><a href="/words/${slugOf(t.word)}/">${esc(t.word)}<small>${esc(t.say)}</small></a></li>`).join('')}</ul>`,
-  }),
-);
+for (const locale of LOCALES) {
+  const t = makeT(locale);
+  const L = (p: string) => localePath(locale, p);
+  const cat = (c: Category) => t(`cat.${c}` as MessageKey);
+  const grid = (list: Term[]) => `<ul class="grid">${list.map((x) => `<li><a href="${L(`/words/${slugOf(x.word)}/`)}">${esc(x.word)}<small>${esc(x.say)}</small></a></li>`).join('')}</ul>`;
+
+  function layout(o: { title: string; desc: string; enPath: string; body: string; jsonld?: object; noindex?: boolean }): string {
+    const path = L(o.enPath);
+    return `<!doctype html>
+<html lang="${LOCALE_TAGS[locale]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">
+${o.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${path}">\n${hreflangTags(SITE, o.enPath)}`}
+${bootScript(locale, false)}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="StressPrompter"><meta property="og:title" content="${esc(o.title)}">
+<meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}/og.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#f9f9f8">
+${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : ''}
+<style>${css}</style></head><body>
+<header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
+<main>${o.body}</main>
+<footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses.html')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy.html')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
+</body></html>`;
+  }
+
+  // ---- one page per term ----
+  for (const term of TERMS as Extra[]) {
+    const slug = slugOf(term.word);
+    const w = analyzeWord(term.word, dict);
+    const ipa = w.ipa || term.ipa;
+    const note = noteFor(locale, term);
+    const related = (byCat.get(term.cat) ?? []).filter((x) => x !== term).slice(0, 12);
+    const exampleHtml = renderTokens(analyze(EXAMPLES[term.word], dict), { sayHints: true, mine: new Set(), markAll: false, t });
+    const enPath = `/words/${slug}/`;
+    const host = new URL(term.src).hostname.replace(/^www\./, '');
+    const say = `${term.say}${ipa ? `, /${ipa}/` : ''}`;
+    const body = `<p class="crumb"><a href="${L('/words/')}">${esc(t('nav.words'))}</a><span>·</span><a href="${L(`/words/topic/${CAT_SLUG[term.cat]}/`)}">${esc(cat(term.cat))}</a></p>
+<h1>${esc(t('wp.h1', { word: term.word }))}</h1>
+<div class="box">
+  <p class="big" lang="en" aria-label="${esc(t('wp.bigLabel', { word: term.word }))}">${sylHtml(w)}</p>
+  <p class="say">${esc(t('wp.sayIt', { say: term.say }))}</p>
+  ${ipa ? `<p class="ipa">/${esc(ipa)}/</p>` : ''}
+  ${term.wrong ? `<p class="wrong">${esc(t('wp.wrong', { wrong: term.wrong }))}</p>` : ''}
+</div>
+${note ? `<p class="note">${esc(note)}</p>` : ''}
+<p class="src">${esc(t(`wconf.${term.conf}` as MessageKey))}. ${esc(t('card.source'))} <a href="${esc(term.src)}" rel="noopener">${esc(host)}</a>. <span class="updated">${esc(t('wp.checked', { date: termsDate }))}${term.added ? ` ${esc(t('wp.added', { date: term.added }))}` : ''}</span></p>
+<h2>${esc(t('wp.sentence'))}</h2>
+<p class="example" lang="en">${exampleHtml}</p>
+<div class="try"><p>${esc(t('wp.try', { word: term.word }))}</p><a class="cta" href="${L('/')}?practice=${encodeURIComponent(slug)}">${esc(t('wp.practice'))}</a></div>
+${related.length ? `<h2>${esc(t('wp.more', { cat: cat(term.cat) }))}</h2>${grid(related)}` : ''}
+<p class="suggest">${t('wp.suggest', { url: esc(suggestUrl(term.word)) })}</p>`;
+    write(L(enPath), layout({
+      title: t('wp.title', { word: term.word, say: term.say }),
+      desc: t('wp.desc', { word: term.word, say, note: note || t('wp.descFallback') }).slice(0, 300),
+      enPath,
+      body,
+      jsonld: {
+        '@context': 'https://schema.org', '@type': 'DefinedTerm', name: term.word, inLanguage: LOCALE_TAGS[locale],
+        description: `${term.say}${ipa ? ` /${ipa}/` : ''}. ${note}`.trim(),
+        inDefinedTermSet: `${SITE}${L('/words/')}`, url: `${SITE}${L(enPath)}`, dateModified: termsDate,
+      },
+    }));
+    pages.push({ path: L(enPath), lastmod: termsDate });
+  }
+
+  // ---- topic pages ----
+  for (const c of ORDER) {
+    const list = byCat.get(c) ?? [];
+    if (!list.length) continue;
+    const enPath = `/words/topic/${CAT_SLUG[c]}/`;
+    write(L(enPath), layout({
+      title: `${cat(c)} | ${t('wp.indexH1')} | StressPrompter`,
+      desc: t('wp.indexDesc', { n: list.length }),
+      enPath,
+      body: `<p class="crumb"><a href="${L('/words/')}">${esc(t('nav.words'))}</a></p><h1>${esc(cat(c))}</h1><p class="updated">${esc(t('wp.indexChecked', { date: termsDate }))}</p>${grid(list)}<p class="suggest">${t('wp.suggest', { url: esc(suggestUrl()) })}</p>`,
+      jsonld: { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: cat(c), url: `${SITE}${L(enPath)}`, inLanguage: LOCALE_TAGS[locale] },
+    }));
+    pages.push({ path: L(enPath), lastmod: termsDate });
+  }
+
+  // ---- index ----
+  const indexBody = `<h1>${esc(t('wp.indexH1'))}</h1>
+<p>${esc(t('wp.indexIntro', { n: TERMS.length }))}</p>
+<p class="updated">${esc(t('wp.indexChecked', { date: termsDate }))}</p>
+${ORDER.map((c) => `<h2><a href="${L(`/words/topic/${CAT_SLUG[c]}/`)}">${esc(cat(c))}</a></h2>${grid(byCat.get(c) ?? [])}`).join('')}
+<p class="suggest">${t('wp.suggest', { url: esc(suggestUrl()) })}</p>`;
+  write(L('/words/'), layout({
+    title: t('wp.indexTitle'),
+    desc: t('wp.indexDesc', { n: TERMS.length }),
+    enPath: '/words/',
+    body: indexBody,
+    jsonld: { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: t('wp.indexH1'), url: `${SITE}${L('/words/')}`, dateModified: termsDate, inLanguage: LOCALE_TAGS[locale] },
+  }));
+  pages.push({ path: L('/words/'), lastmod: termsDate });
+  if (locale !== 'en') {
+    pages.push({ path: L('/'), lastmod: changed('index.html', 'src') });
+    pages.push({ path: L('/privacy.html'), lastmod: changed('privacy.html') });
+    pages.push({ path: L('/licenses.html'), lastmod: changed('licenses.html') });
+  }
+
+  // ---- 404, English only: Vercel serves one /404.html for every path ----
+  if (locale === 'en') {
+    const picks = ['Kubernetes', 'Nginx', 'PostgreSQL', 'Vite', 'kubectl', 'Nvidia'].map((x) => TERMS.find((y) => y.word === x)).filter(Boolean) as Term[];
+    writeFileSync('dist/404.html', layout({
+      title: t('wp.nfTitle'), desc: t('wp.nfDesc'), enPath: '/404', noindex: true,
+      body: `<h1>${esc(t('wp.nfH1'))}</h1><p>${esc(t('wp.nfText'))}</p>
+<div class="try"><p>${esc(t('wp.nfTry'))}</p><a class="cta" href="/">${esc(t('wp.open'))}</a></div>
+<h2>${esc(t('wp.popular'))}</h2>${grid(picks)}`,
+    }));
+  }
+}
 
 const built = new Date().toISOString();
 let commit = process.env.VERCEL_GIT_COMMIT_SHA ?? '';
 if (!commit) try { commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* no git */ }
-writeFileSync('dist/health.json', `${JSON.stringify({ status: 'ok', built, commit: commit.slice(0, 7), terms: TERMS.length, dictionary: dictFile, termsChecked: termsDate })}\n`);
+writeFileSync('dist/health.json', `${JSON.stringify({ status: 'ok', built, commit: commit.slice(0, 7), terms: TERMS.length, locales: LOCALES, dictionary: dictFile, termsChecked: termsDate })}\n`);
 
+/** Sitemap with an xhtml:link alternate for every locale of every page. */
+const alt = (path: string) => {
+  const m = /^\/(zh|fr|es)(\/.*)$/.exec(path);
+  const enPath = m ? m[2] : path;
+  return [...LOCALES.map((l) => `<xhtml:link rel="alternate" hreflang="${LOCALE_TAGS[l]}" href="${SITE}${localePath(l as Locale, enPath)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${enPath}"/>`].join('');
+};
 writeFileSync(
   'dist/sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-    .map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${p.lastmod}</lastmod></url>`)
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${pages
+    .map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${p.lastmod}</lastmod>${alt(p.path)}</url>`)
     .join('\n')}\n</urlset>\n`,
 );
 // One static content source for other shells (mini program, native, desktop).
 mkdirSync('dist/data', { recursive: true });
-writeFileSync('dist/data/terms.json', `${JSON.stringify({ checked: TERMS_CHECKED, terms: TERMS.map((t) => ({ ...t, slug: slugOf(t.word), example: EXAMPLES[t.word] ?? null })) })}\n`);
+writeFileSync('dist/data/terms.json', `${JSON.stringify({ checked: TERMS_CHECKED, locales: LOCALES, terms: TERMS.map((x) => ({ ...x, slug: slugOf(x.word), example: EXAMPLES[x.word] ?? null, notes: Object.fromEntries(LOCALES.map((l) => [l, noteFor(l, x)])) })) })}\n`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`wrote ${TERMS.length} word pages, /words/, 404, health.json, sitemap.xml with ${pages.length} URLs, robots.txt`);
+console.log(`wrote ${TERMS.length} word pages x ${LOCALES.length} locales, topic pages, indexes, 404, health.json, sitemap.xml with ${pages.length} URLs, robots.txt, data/terms.json`);
