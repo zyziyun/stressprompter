@@ -2,12 +2,12 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 18px; line-height: 1.6; }
 a { color: inherit; text-underline-offset: 3px; }
-.top { max-width: 980px; margin: 0 auto; padding: 12px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.top { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .brand { text-decoration: none; font-size: 1.2rem; display: inline-flex; align-items: center; min-height: 48px; }
 .brand b { color: var(--stress); }
 .cta { display: inline-flex; align-items: center; min-height: 48px; background: var(--stress); color: var(--card); text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 650; white-space: nowrap; }
 .cta:hover { background: var(--stress-hover); }
-main { max-width: 980px; margin: 0 auto; padding: 0 24px 64px; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 24px 64px; }
 .crumb { font-size: 1rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .crumb a { display: inline-flex; align-items: center; min-height: 48px; }
 h1 { font-family: var(--read); font-weight: 600; font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1.2; letter-spacing: -0.015em; margin: 4px 0 18px; }
@@ -33,7 +33,7 @@ ul.grid a { display: block; min-height: 48px; background: var(--card); border: 1
 ul.grid a:hover { border-color: var(--line-strong); }
 ul.grid a small { display: block; color: var(--say); font-weight: 650; font-size: 0.92rem; }
 .updated { color: var(--ink-2); font-size: 0.95rem; }
-footer { max-width: 980px; margin: 0 auto; padding: 24px; color: var(--ink-2); font-size: 0.95rem; border-top: 1px solid var(--line); }
+footer { max-width: 1180px; margin: 0 auto; padding: 24px; color: var(--ink-2); font-size: 0.95rem; border-top: 1px solid var(--line); }
 footer a { display: inline-flex; align-items: center; min-height: 48px; }
 @media (max-width: 860px) {
   body { font-size: 17px; }
@@ -52,3 +52,4 @@ footer a { display: inline-flex; align-items: center; min-height: 48px; }
 .langs [aria-current] { color: var(--ink); font-weight: 650; }
 h2 a { text-decoration: none; }
 @media (max-width: 560px) { .top .cta { display: none; } }
+main > p, .try p { max-width: 75ch; }
