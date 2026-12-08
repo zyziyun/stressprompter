@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>StressPrompter: a teleprompter that marks word stress for non-native English speakers</title>
+  <meta name="description" content="Paste your English script and read it on camera with the stressed syllable of every long word marked, plus how to say tech names like Kubernetes, Nginx and Vite. Free, offline, nothing leaves your browser." />
+  <link rel="canonical" href="https://stressprompter.vercel.app/" />
+  <meta name="theme-color" content="#fbfaf7" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StressPrompter" />
+  <meta property="og:title" content="StressPrompter: read your English script with the stress marked" />
+  <meta property="og:description" content="A free teleprompter for non-native speakers. Every long word shows its stressed syllable, tech names show how to say them, and it can follow your voice." />
+  <meta property="og:url" content="https://stressprompter.vercel.app/" />
+  <meta property="og:image" content="https://stressprompter.vercel.app/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "StressPrompter",
+    "url": "https://stressprompter.vercel.app/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any modern browser",
+    "description": "A teleprompter that marks the stressed syllable of every English word, with how to say tech names, for non-native speakers who read scripts on camera.",
+    "offers": [
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+      { "@type": "Offer", "price": "9", "priceCurrency": "USD", "name": "Pro, one-time" }
+    ],
+    "inLanguage": "en"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#script-input">Skip to the script editor</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="StressPrompter home">
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      <span>Stress<b>Prompter</b></span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+      <a href="/words/">Tech words</a>
+      <a href="#how">How it works</a>
+      <button type="button" class="link-btn" data-action="open-pro">Pro</button>
+      <a class="support-btn" id="support-link" href="https://github.com/zyziyun/stressprompter" target="_blank" rel="noopener">Star on GitHub</a>
+    </nav>
+  </header>
+
+  <main id="app">
+    <section class="hero">
+      <h1>Read your English script without stressing the wrong syllable.</h1>
+      <p class="lede">Paste a script. Every long word shows where the stress goes, tech names like <span class="demo-term">Kubernetes</span> show how to say them, and the prompter can follow your voice. It all runs in your browser.</p>
+    </section>
+
+    <section class="workspace" aria-label="Script workspace">
+      <div class="pane pane-edit">
+        <div class="pane-head">
+          <label for="script-input" class="pane-title">Your script</label>
+          <div class="pane-tools">
+            <button type="button" class="ghost" data-action="sample">Try a sample</button>
+            <div class="menu-wrap">
+              <button type="button" class="ghost" data-action="toggle-recent" aria-expanded="false" aria-controls="recent-menu">Recent</button>
+              <div class="menu" id="recent-menu" hidden></div>
+            </div>
+            <button type="button" class="ghost" data-action="new">New</button>
+          </div>
+        </div>
+        <textarea id="script-input" spellcheck="true" placeholder="Paste or type your English script here.&#10;&#10;For example: Today I want to show you how we deploy our Kubernetes cluster behind Nginx."></textarea>
+        <p class="stats" id="stats" aria-live="polite"></p>
+      </div>
+
+      <div class="pane pane-marked">
+        <div class="pane-head">
+          <h2 class="pane-title">Marked</h2>
+          <div class="pane-tools">
+            <label class="toggle" title="Off: skip easy two-syllable words like DA-ta, which follow the usual pattern"><input type="checkbox" id="opt-all" /> Mark every word</label>
+            <label class="toggle"><input type="checkbox" id="opt-dots" /> Syllable dots</label>
+            <label class="toggle"><input type="checkbox" id="opt-ipa" checked /> IPA on hover</label>
+            <label class="toggle"><input type="checkbox" id="opt-say" checked /> Say-it hints</label>
+          </div>
+        </div>
+        <div id="marked" class="marked" tabindex="0" aria-label="Marked script. Select a word to see how to say it.">
+          <div class="empty" id="empty-state">
+            <p class="empty-title">Your marked script shows up here.</p>
+            <p>Paste a script on the left, or <button type="button" class="inline-btn" data-action="sample">load the sample</button> to see how it works.</p>
+            <p class="legend-example"><span class="w"><span class="sy">de</span><span class="sy p">vel</span><span class="sy">op</span></span> <span class="w"><span class="sy p">da</span><span class="sy">ta</span></span> <ruby class="w term"><span class="sy">Nginx</span><rt>en-jin-EKS</rt></ruby></p>
+          </div>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="key key-p">vel</span> stressed syllable</li>
+          <li><span class="key key-say">en-jin-EKS</span> how to say a tech name</li>
+          <li><span class="key key-flag">word</span> often said wrong</li>
+          <li><span class="key key-pair">N/V</span> noun or verb, tap to switch</li>
+          <li><span class="key key-guess">word</span> not in the dictionary, a guess</li>
+        </ul>
+        <div class="loading" id="dict-status" role="status">Loading the pronunciation dictionary…</div>
+      </div>
+    </section>
+
+    <section class="actions" aria-label="Start">
+      <div class="action-row">
+        <button type="button" class="primary" data-action="start" id="start-btn">Start prompter</button>
+        <label class="wpm-field">Target pace
+          <input type="number" id="target-wpm" min="60" max="260" step="5" value="140" inputmode="numeric" /> wpm
+        </label>
+        <button type="button" class="ghost" data-action="export-pdf">Export PDF <span class="pro-tag">Pro</span></button>
+      </div>
+      <p class="hint">Space starts and pauses. Arrow keys change speed. M mirrors the text. Esc goes back.</p>
+    </section>
+
+    <section class="pitfalls" aria-labelledby="pitfalls-title">
+      <div class="pane-head">
+        <h2 id="pitfalls-title" class="pane-title">My pitfall words</h2>
+        <div class="pane-tools">
+          <button type="button" class="ghost" data-action="export-drill">Drill sheet <span class="pro-tag">Pro</span></button>
+          <button type="button" class="ghost" data-action="open-custom">My words <span class="pro-tag">Pro</span></button>
+        </div>
+      </div>
+      <ul id="pitfall-list" class="chips"></ul>
+      <p class="muted" id="pitfall-empty">Tap any word in the marked script and choose "Add to my pitfalls" to collect the words you want to drill.</p>
+    </section>
+
+    <aside id="ad-slot" class="ad-slot" hidden aria-label="Advertisement"></aside>
+
+    <section id="how" class="how">
+      <h2>How it works</h2>
+      <div class="how-grid">
+        <article>
+          <h3>Stress for every long word</h3>
+          <p>Marks come from the Carnegie Mellon University Pronouncing Dictionary, about 125,000 words of General American English. The whole dictionary ships with the page, so marking works offline and your script is never uploaded.</p>
+        </article>
+        <article>
+          <h3>Tech names, sourced</h3>
+          <p>Dictionaries don't know Kubernetes, Nginx or Vite. StressPrompter has a hand-made list of tech and AI words, each with a respelling, IPA and a link to where the pronunciation comes from. <a href="/words/">See the full list</a>.</p>
+        </article>
+        <article>
+          <h3>Honest about guesses</h3>
+          <p>Words that are in neither list get a guess from spelling rules, shown with a dotted underline. Words like record and present change stress between noun and verb, so they get a small flag you can tap to switch.</p>
+        </article>
+        <article>
+          <h3>A prompter that keeps your pace</h3>
+          <p>Scroll at a fixed words-per-minute pace, or try voice follow in Chrome or Edge. A live pace readout warns you when you speed up, which most of us do when we're nervous.</p>
+        </article>
+      </div>
+      <h2 class="faq-title">Questions</h2>
+      <details>
+        <summary>Is my script private?</summary>
+        <p>Yes. Your script and your word lists stay in this browser's storage. Voice follow is the one exception to know about: in Chrome and Edge, the browser sends your microphone audio to its own speech service to turn it into text. The script text itself never leaves your device. <a href="/privacy.html">Privacy details</a>.</p>
+      </details>
+      <details>
+        <summary>Which accent is this?</summary>
+        <p>General American, the accent the CMU dictionary describes. British stress is the same for most words, with some well known exceptions like advertisement and garage.</p>
+      </details>
+      <details>
+        <summary>Can I use it on my phone?</summary>
+        <p>Yes. Add it to your home screen to use it like an app, even offline. Voice follow works in Chrome on Android. On iPhone, use the fixed-speed prompter.</p>
+      </details>
+      <details>
+        <summary>What does Pro add?</summary>
+        <p>A one-time <span data-price>$9</span> unlock with no account: export the marked script as a print-ready PDF, export your pitfall words as a drill sheet, add your own words such as your name or your product, and keep up to 50 recent scripts instead of 3.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Pronunciations from the <a href="http://www.speech.cs.cmu.edu/cgi-bin/cmudict" rel="noopener">CMU Pronouncing Dictionary</a>, Copyright 1993 to 2015 Carnegie Mellon University, used under its BSD-style license. Tech word sources are linked on each <a href="/words/">word page</a>.</p>
+    <p><a href="/privacy.html">Privacy</a> · <a href="/licenses.html">Licenses</a> · <a href="https://github.com/zyziyun/stressprompter" rel="noopener">Source code</a></p>
+  </footer>
+
+  <div id="card" class="card" role="dialog" aria-modal="false" aria-labelledby="card-word" hidden></div>
+  <dialog id="pro-dialog" class="dialog" aria-labelledby="pro-title"></dialog>
+  <dialog id="custom-dialog" class="dialog" aria-labelledby="custom-title"></dialog>
+  <div id="prompter" class="prompter" hidden></div>
+  <div id="print-root" class="print-root" aria-hidden="true"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
