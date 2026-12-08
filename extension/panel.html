@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StressPrompter</title>
+  <link rel="stylesheet" href="./src/panel.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">Stress<b>Prompter</b></span>
+    <a class="site" href="https://stressprompter.vercel.app/" target="_blank" rel="noopener">Open the full app</a>
+  </header>
+
+  <section class="daily" aria-labelledby="daily-h">
+    <h2 id="daily-h">Word of the day</h2>
+    <div id="daily"></div>
+  </section>
+
+  <section aria-labelledby="text-h">
+    <h2 id="text-h">Your text</h2>
+    <textarea id="input" rows="4" placeholder="Paste text here, or select it on the page and press Use selection" aria-describedby="status"></textarea>
+    <div class="row">
+      <button type="button" id="grab" class="ghost">Use selection</button>
+      <label class="check"><input type="checkbox" id="mark-all"> Mark every word</label>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+
+  <section class="out-wrap" aria-label="Marked text">
+    <div id="out" class="marked"></div>
+    <div id="detail" class="detail" hidden></div>
+  </section>
+
+  <section aria-labelledby="pit-h">
+    <h2 id="pit-h">My pitfall words</h2>
+    <p id="pit-empty" class="muted">Tap a word above and save it. Saved words stay highlighted.</p>
+    <ul id="pits" class="chips"></ul>
+  </section>
+
+  <footer class="foot muted">Runs offline with the CMU Pronouncing Dictionary. Nothing leaves this browser.</footer>
+  <script type="module" src="./src/panel.ts"></script>
+</body>
+</html>

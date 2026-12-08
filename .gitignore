@@ -7,3 +7,5 @@ playwright-report
 *.pem
 .env*
 .DS_Store
+dist-extension
+stressprompter-extension.zip
