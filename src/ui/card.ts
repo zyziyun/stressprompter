@@ -1,9 +1,9 @@
-import { pairKey, type WordInfo } from '../lib/stress.ts';
-import { store } from '../lib/storage.ts';
-import { track } from '../lib/analytics.ts';
-import { PAIR_LABELS } from '../data/heteronyms.ts';
+import { pairKey, type WordInfo } from '../core/lib/stress.ts';
+import { store } from './store.ts';
+import { track } from './analytics.ts';
+import { PAIR_LABELS } from '../core/data/heteronyms.ts';
 import { esc, chunksHtml } from './render.ts';
-import type { AppContext } from '../app/context.ts';
+import type { AppContext } from './context.ts';
 
 const SOURCE_LABEL: Record<string, string> = {
   cmu: 'CMU Pronouncing Dictionary',

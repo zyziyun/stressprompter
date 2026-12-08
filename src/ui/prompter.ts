@@ -1,10 +1,10 @@
 // Full-screen prompter: fixed-pace scroll by default, voice follow as a beta.
 
-import type { Token, WordInfo } from '../lib/stress.ts';
-import { Follower, PaceMeter } from '../lib/follow.ts';
+import type { Token, WordInfo } from '../core/lib/stress.ts';
+import { Follower, PaceMeter } from '../core/lib/follow.ts';
 import { spaceHints } from './hints.ts';
 import { renderTokens } from './render.ts';
-import type { Settings } from '../lib/storage.ts';
+import type { Settings } from './store.ts';
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 interface SpeechRecognitionLike extends EventTarget {

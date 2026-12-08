@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TERMS, slugOf } from '../../src/data/terms.ts';
-import { parseArpabet, stressPattern } from '../../src/lib/phonemes.ts';
+import { TERMS, slugOf } from '../../src/core/data/terms.ts';
+import { parseArpabet, stressPattern } from '../../src/core/lib/phonemes.ts';
 
 const cmu = new Map<string, string>();
 for (const line of readFileSync('data/cmudict/cmudict.dict', 'utf8').split('\n')) {

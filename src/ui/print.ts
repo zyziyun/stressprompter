@@ -1,6 +1,6 @@
 // Print views for Pro exports. The browser's own "Save as PDF" makes the file,
 // so nothing is uploaded anywhere.
-import type { Token, WordInfo } from '../lib/stress.ts';
+import type { Token, WordInfo } from '../core/lib/stress.ts';
 import { renderTokens, esc, chunksHtml } from './render.ts';
 
 const root = () => document.getElementById('print-root') as HTMLDivElement;

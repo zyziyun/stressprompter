@@ -1,5 +1,5 @@
-import type { Dictionary, Token } from '../lib/stress.ts';
-import type { ScriptDoc } from '../lib/storage.ts';
+import type { Dictionary, Token } from '../core/lib/stress.ts';
+import type { ScriptDoc } from './store.ts';
 
 /** What the UI modules need from the app shell. Keeps them free of global state. */
 export interface AppContext {

@@ -4,7 +4,7 @@
 // 2. Fetches every tech word source URL and reports the ones that no longer answer.
 // Exits 1 when something needs a human look. It never edits data.
 import { readFileSync } from 'node:fs';
-import { TERMS } from '../../src/data/terms.ts';
+import { TERMS } from '../../src/core/data/terms.ts';
 
 const [repo, pinned, pinnedDate] = readFileSync('data/cmudict/SOURCE', 'utf8').trim().split('\n');
 const problems: string[] = [];

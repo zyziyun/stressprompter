@@ -1,9 +1,9 @@
-import { config } from '../config.ts';
-import { store } from '../lib/storage.ts';
-import { verifyCode } from '../lib/license.ts';
-import { track } from '../lib/analytics.ts';
+import { config } from '../core/config.ts';
+import { store } from './store.ts';
+import { verifyCode } from '../core/lib/license.ts';
+import { track } from './analytics.ts';
 import { esc } from './render.ts';
-import type { AppContext } from '../app/context.ts';
+import type { AppContext } from './context.ts';
 
 /** The Pro dialog: what Pro adds, checkout link and license code entry. */
 export function setupProDialog(ctx: AppContext, dialog: HTMLDialogElement) {

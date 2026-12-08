@@ -1,6 +1,6 @@
 // One analytics hook for the whole app. It does nothing unless the owner
 // turns on Vercel Web Analytics in src/config.ts. No cookies, no script text.
-import { config } from '../config.ts';
+import { config } from '../core/config.ts';
 
 type VA = (event: 'event', data: { name: string; data?: Record<string, string | number> }) => void;
 

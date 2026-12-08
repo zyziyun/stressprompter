@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { parseArpabet } from '../../src/lib/phonemes.ts';
-import { splitWord, guessSplit } from '../../src/lib/syllabify.ts';
+import { parseArpabet } from '../../src/core/lib/phonemes.ts';
+import { splitWord, guessSplit } from '../../src/core/lib/syllabify.ts';
 
 const cmu = new Map<string, string>();
 for (const line of readFileSync('data/cmudict/cmudict.dict', 'utf8').split('\n')) {

@@ -1,4 +1,4 @@
-import type { Token, WordInfo } from '../lib/stress.ts';
+import type { Token, WordInfo } from '../core/lib/stress.ts';
 
 export const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

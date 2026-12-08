@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Follower, PaceMeter, formatDuration, normalizeWord } from '../../src/lib/follow.ts';
+import { Follower, PaceMeter, formatDuration, normalizeWord } from '../../src/core/lib/follow.ts';
 
 const script = 'Today I want to show you how we deploy our Kubernetes cluster behind Nginx and how we cut our build time in half'.split(' ');
 

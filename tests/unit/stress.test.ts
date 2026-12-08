@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { Dictionary, analyze, analyzeWord, guessReading, guessPartOfSpeech, tokenize, type WordInfo } from '../../src/lib/stress.ts';
-import { parseArpabet, toIPA } from '../../src/lib/phonemes.ts';
+import { Dictionary, analyze, analyzeWord, guessReading, guessPartOfSpeech, tokenize, type WordInfo } from '../../src/core/lib/stress.ts';
+import { parseArpabet, toIPA } from '../../src/core/lib/phonemes.ts';
 import { renderTokens } from '../../src/ui/render.ts';
 
 let dict: Dictionary;

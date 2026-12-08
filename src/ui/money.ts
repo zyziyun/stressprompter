@@ -1,4 +1,4 @@
-import { config } from '../config.ts';
+import { config } from '../core/config.ts';
 import { esc } from './render.ts';
 import { $ } from './dom.ts';
 

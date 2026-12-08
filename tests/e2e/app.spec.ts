@@ -1,4 +1,4 @@
-import { config } from '../../src/config.ts';
+import { config } from '../../src/core/config.ts';
 import { test, expect, type Page } from '@playwright/test';
 
 const SCRIPT = 'Today we develop the hierarchy of our Kubernetes cluster behind Nginx.\nWe record every request, then the record goes to PostgreSQL.';

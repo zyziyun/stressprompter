@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolve } from 'node:path';
-import { config } from './src/config.ts';
+import { config } from './src/core/config.ts';
 
 export default defineConfig({
   build: {
@@ -31,8 +31,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f4efe4',
-        theme_color: '#f4efe4',
+        background_color: '#f9f9f8',
+        theme_color: '#f9f9f8',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

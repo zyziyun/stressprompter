@@ -1,7 +1,7 @@
-import { config } from '../config.ts';
-import { store } from '../lib/storage.ts';
+import { config } from '../core/config.ts';
+import { store } from './store.ts';
 import { esc } from './render.ts';
-import type { AppContext } from '../app/context.ts';
+import type { AppContext } from './context.ts';
 
 /** The Recent menu: scripts kept on this device. */
 export function setupRecent(ctx: AppContext, menu: HTMLElement, button: HTMLElement) {

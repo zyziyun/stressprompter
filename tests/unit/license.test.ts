@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { verifyCode, parseCode } from '../../src/lib/license.ts';
+import { verifyCode, parseCode } from '../../src/core/lib/license.ts';
 
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const pub = publicKey.export({ format: 'jwk' }).x as string;
