@@ -4,7 +4,7 @@
   "short_name": "StressPrompter",
   "version": "0.1.0",
   "description": "Select English text on any page and see the stressed syllable of every long word. Offline, no account.",
-  "icons": { "32": "icons/favicon-32.png", "192": "icons/icon-192.png", "512": "icons/icon-512.png" },
+  "icons": { "32": "icons/favicon-32.png", "128": "icons/icon-128.png", "192": "icons/icon-192.png", "512": "icons/icon-512.png" },
   "action": { "default_title": "Open StressPrompter", "default_icon": { "32": "icons/favicon-32.png" } },
   "side_panel": { "default_path": "panel.html" },
   "background": { "service_worker": "background.js", "type": "module" },
