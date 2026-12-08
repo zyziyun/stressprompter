@@ -272,6 +272,8 @@ export const fr: Messages = {
   'priv.h2f': 'Statistiques et publicités',
   'priv.pf': 'Si les statistiques sont activées, le site utilise Vercel Web Analytics, qui compte les pages vues, et sur les offres Vercel payantes quelques clics sur des boutons, sans cookies et sans votre texte. Si des publicités s’affichent, elles apparaissent uniquement sur la page de l’éditeur pour les utilisateurs de la version gratuite, jamais dans le prompteur, et sont diffusées par Google AdSense, qui peut utiliser des cookies selon les règles de Google.',
   'priv.h2g': 'Contact',
+  'priv.h2h': 'Extension Chrome',
+  'priv.ph': 'L\'extension Chrome de StressPrompter lit le texte que vous sélectionnez uniquement quand vous cliquez sur son icône, utilisez son menu contextuel ou son raccourci clavier, et seulement dans l\'onglet ouvert. Elle marque le texte dans l\'extension avec le même dictionnaire hors ligne. Vos mots pièges et vos réglages de l\'extension restent dans le stockage d\'extension du navigateur, sur cet appareil. L\'extension n\'envoie rien à aucun serveur, n\'a pas de statistiques et n\'affiche pas de publicité.',
   'priv.pg': 'Questions ou problèmes : ouvrez une issue sur <a href="%REPO%/issues">github.com/zyziyun/stressprompter</a>.',
 
   // ---- licenses page ----

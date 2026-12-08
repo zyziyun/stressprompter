@@ -272,6 +272,8 @@ export const zh: Messages = {
   'priv.h2f': '统计和广告',
   'priv.pf': '如果开启了统计，网站会使用 Vercel Web Analytics 统计页面浏览量，在 Vercel 付费套餐下还会统计少量按钮点击，不使用 cookie，也不涉及你的稿子。如果显示广告，广告只出现在免费用户的编辑页面上，从不出现在提词器里，由 Google AdSense 提供，它可能会按 Google 的政策使用 cookie。',
   'priv.h2g': '联系',
+  'priv.h2h': 'Chrome 扩展',
+  'priv.ph': 'StressPrompter 的 Chrome 扩展只在你点击它的图标、使用右键菜单或按下快捷键时，读取当前标签页里你选中的文字。标注在扩展内部用同一份离线词典完成。扩展里的易错词和设置保存在本设备浏览器的扩展存储中。扩展不向任何服务器发送数据，没有统计，也没有广告。',
   'priv.pg': '有问题或遇到故障：请在 <a href="%REPO%/issues">github.com/zyziyun/stressprompter</a> 提交 issue。',
 
   // ---- licenses page ----

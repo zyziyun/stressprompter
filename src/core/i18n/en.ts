@@ -273,6 +273,8 @@ export const en = {
   'priv.h2f': 'Analytics and ads',
   'priv.pf': 'If analytics is turned on, the site uses Vercel Web Analytics, which counts page views, and on paid Vercel plans a few button clicks, without cookies and without your script. If ads are shown, they appear only on the editor page for free users, never in the prompter, and are served by Google AdSense, which may use cookies under Google\'s policies.',
   'priv.h2g': 'Contact',
+  'priv.h2h': 'Chrome extension',
+  'priv.ph': 'The StressPrompter Chrome extension reads the text you select only when you click its icon, use its right-click menu or press its shortcut, and only in the tab you are on. It marks the text inside the extension with the same offline dictionary. Your pitfall words and settings for the extension are kept in the browser\'s extension storage on this device. The extension sends nothing to any server, has no analytics and shows no ads.',
   'priv.pg': 'Questions or problems: open an issue at <a href="%REPO%/issues">github.com/zyziyun/stressprompter</a>.',
 
   // ---- licenses page ----

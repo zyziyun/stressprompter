@@ -272,6 +272,8 @@ export const es: Messages = {
   'priv.h2f': 'Analíticas y anuncios',
   'priv.pf': 'Si las analíticas están activadas, el sitio usa Vercel Web Analytics, que cuenta las visitas a páginas y, en los planes de pago de Vercel, algunos clics en botones, sin cookies y sin tu guion. Si se muestran anuncios, aparecen solo en la página del editor para quienes usan la versión gratuita, nunca en el teleprompter, y los sirve Google AdSense, que puede usar cookies según las políticas de Google.',
   'priv.h2g': 'Contacto',
+  'priv.h2h': 'Extensión de Chrome',
+  'priv.ph': 'La extensión de Chrome de StressPrompter lee el texto que seleccionas solo cuando haces clic en su icono, usas su menú contextual o pulsas su atajo, y solo en la pestaña abierta. Marca el texto dentro de la extensión con el mismo diccionario sin conexión. Tus palabras difíciles y los ajustes de la extensión se guardan en el almacenamiento de extensiones del navegador, en este dispositivo. La extensión no envía nada a ningún servidor, no tiene analítica y no muestra anuncios.',
   'priv.pg': 'Preguntas o problemas: abre un issue en <a href="%REPO%/issues">github.com/zyziyun/stressprompter</a>.',
 
   // ---- licenses page ----
