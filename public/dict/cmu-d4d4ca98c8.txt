@@ -56089,7 +56089,7 @@ invader	i2nvE1dR0
 invaders	i2nvE1dR0z
 invades	i2nvE1dz
 invading	i2nvE1di0N
-invalid	i1nv^0l^0d
+invalid	i1nv^0l^0d|i2nv@1l^0d
 invalidate	i2nv@1li0dE2t
 invalidated	i2nv@1l^0dE2t^0d
 invalidating	i2nv@1l^0dE2ti0N

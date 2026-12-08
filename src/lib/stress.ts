@@ -4,6 +4,7 @@
 import { decodePhones, stressPattern, toIPA, type Phone } from './phonemes.ts';
 import { splitWord, guessSplit } from './syllabify.ts';
 import { TERMS, type Term } from '../data/terms.ts';
+import { PAIR_DEFAULT } from '../data/heteronyms.ts';
 
 export type Source = 'term' | 'cmu' | 'guess' | 'initialism' | 'custom';
 
@@ -23,6 +24,8 @@ export interface WordInfo extends Reading {
   say?: string; // respelling such as koo-ber-NET-eez
   ruby?: boolean; // show the respelling above the word
   term?: Term;
+  /** Base word the reading was built from: embeddings -> embedding. */
+  derivedFrom?: string;
   pair?: { noun: Reading; verb: Reading; chosen: 'noun' | 'verb'; guessed: boolean };
   hearable: boolean; // browser voice is likely to say it right
 }
@@ -60,8 +63,9 @@ for (const t of TERMS) {
 /** Terms whose spelling has dots, digits or hyphens: matched before normal words. */
 const SPECIAL = [...termIndex.keys()].filter((k) => /[^a-z']/.test(k)).sort((a, b) => b.length - a.length);
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SPECIAL_RE = SPECIAL.map(escapeRe).join('|');
 const TOKEN_RE = new RegExp(
-  `(${SPECIAL.map(escapeRe).join('|')})(?![A-Za-z0-9])|([A-Za-z][A-Za-z'’]*)|([^A-Za-z]+)`,
+  `(${SPECIAL_RE})(?![A-Za-z0-9])|([A-Za-z][A-Za-z'’]*)|((?:(?!(?:${SPECIAL_RE})(?![A-Za-z0-9]))[^A-Za-z])+)`,
   'gi',
 );
 
@@ -81,8 +85,9 @@ function readingFromPhones(text: string, phones: Phone[]): Reading {
   const primary = pattern.lastIndexOf(1);
   const secondary = pattern.flatMap((s, i) => (s === 2 || (s === 1 && i !== primary) ? [i] : []));
   if (!chunks) {
-    // Letters could not be lined up with sounds: mark the whole word.
-    return { chunks: [text], primary: 0, secondary: [], ipa };
+    // Letters could not be lined up with sounds. Mark nothing inline rather
+    // than a whole-word block; the card still shows the IPA.
+    return { chunks: [text], primary: -1, secondary: [], ipa };
   }
   return { chunks, primary, secondary, ipa };
 }
@@ -109,7 +114,7 @@ function readingFromTerm(text: string, t: Term): Reading {
 
 const LETTER_IPA: Record<string, string> = {
   a: 'eɪ', b: 'bi', c: 'si', d: 'di', e: 'i', f: 'ɛf', g: 'dʒi', h: 'eɪtʃ', i: 'aɪ', j: 'dʒeɪ', k: 'keɪ', l: 'ɛl', m: 'ɛm',
-  n: 'ɛn', o: 'oʊ', p: 'pi', q: 'kju', r: 'ɑɹ', s: 'ɛs', t: 'ti', u: 'ju', v: 'vi', w: 'ˈdʌbəlju', x: 'ɛks', y: 'waɪ', z: 'zi',
+  n: 'ɛn', o: 'oʊ', p: 'pi', q: 'kju', r: 'ɑɹ', s: 'ɛs', t: 'ti', u: 'ju', v: 'vi', w: 'dʌbəlju', x: 'ɛks', y: 'waɪ', z: 'zi',
 };
 
 function initialism(text: string): Reading {
@@ -166,7 +171,114 @@ export interface AnalyzeOptions {
   choices?: Record<string, 'noun' | 'verb'>;
 }
 
-export function analyzeWord(text: string, dict: Dictionary, custom?: Map<string, CustomWord>): WordInfo {
+// Short all-caps words that are initialisms even though CMU lists a word
+// with the same letters (AI, IT, OS...). Other caps words that CMU knows,
+// like THE or AND in a shouted line, are read as words.
+const INITIALISMS = new Set(['AI', 'ML', 'UI', 'UX', 'OS', 'IT', 'PR', 'QA', 'ID', 'IO', 'CI', 'CD', 'DB', 'VM', 'IP', 'US', 'UK', 'EU', 'TV', 'PC', 'AR', 'VR', 'HR', 'PM', 'AM', 'SA', 'SE', 'FAQ', 'CEO', 'CTO', 'CFO', 'CPU', 'GPU', 'TPU', 'RAM', 'SDK', 'API', 'URL', 'CSS', 'HTML', 'HTTP', 'HTTPS', 'AWS', 'GCP', 'LLM', 'NLP', 'RAG', 'MCP', 'SSO', 'MVP', 'SaaS']);
+
+const SUFFIXES = ["'s", 'ings', 'ers', 'ing', 'er', 'ed', 'es', 's', "'"];
+const PREFIXES = ['multi', 'micro', 'inter', 'under', 'over', 'auto', 'non', 'pre', 'sub', 'un', 're', 'co'];
+const VOICELESS_END = /[ptkf]$|th$/;
+
+function suffixIPA(suf: string, stem: string): string {
+  const s = stem.toLowerCase();
+  if (suf === 'ing' || suf === 'ings') return suf === 'ing' ? 'ɪŋ' : 'ɪŋz';
+  if (suf === 'er' || suf === 'ers') return suf === 'er' ? 'ɚ' : 'ɚz';
+  if (suf === 'ed') return /[td]$/.test(s) ? 'ɪd' : VOICELESS_END.test(s) ? 't' : 'd';
+  if (suf === 'es') return 'ɪz';
+  if (suf === "'") return '';
+  return VOICELESS_END.test(s.replace(/e$/, '')) ? 's' : 'z';
+}
+
+/** embeddings -> embedding + s, tokenizers -> tokenizer + s, running -> run + ing. */
+function fromSuffix(text: string, norm: string, dict: Dictionary, custom: Map<string, CustomWord> | undefined, depth: number): WordInfo | null {
+  const lower = norm.toLowerCase();
+  // Collect every base the endings allow, then use the longest one that is known:
+  // embeddings is embedding + s, not embed + dings.
+  const cands: { suf: string; base: string; stemLen: number }[] = [];
+  for (const suf of SUFFIXES) {
+    if (!lower.endsWith(suf) || lower.length - suf.length < 2) continue;
+    const stemLen = text.length - suf.length;
+    const stem = text.slice(0, stemLen);
+    cands.push({ suf, base: stem, stemLen });
+    if (/^(ing|ings|er|ers|ed)$/.test(suf)) cands.push({ suf, base: stem + 'e', stemLen });
+    if (/^(ing|ings|er|ers|ed)$/.test(suf) && /([bdgmnprt])\1$/i.test(stem)) cands.push({ suf, base: stem.slice(0, -1), stemLen: stemLen - 1 });
+    if (suf === 'es' && /i$/i.test(stem)) cands.push({ suf, base: stem.slice(0, -1) + 'y', stemLen: stemLen - 1 });
+  }
+  cands.sort((a, b) => b.stemLen - a.stemLen);
+  for (const { suf, base: b, stemLen } of cands) {
+    const info = analyzeWord(b, dict, custom, depth + 1);
+    if (info.source === 'guess' || info.source === 'initialism') continue;
+    const cuts: number[] = [];
+    let at = 0;
+    for (const c of info.chunks.slice(0, -1)) { at += c.length; if (at < stemLen) cuts.push(at); }
+    const chunks: string[] = [];
+    let from = 0;
+    for (const c of cuts) { chunks.push(text.slice(from, c)); from = c; }
+    chunks.push(text.slice(from, stemLen));
+    const stemLower = b.toLowerCase().replace(/e$/, '');
+    const syllabic = /^(ing|ings|er|ers)$/.test(suf) || (suf === 'ed' && /[td]$/.test(stemLower)) || (suf === 'es' && /(s|x|z|ch|sh)$/.test(stemLower));
+    if (syllabic) chunks.push(text.slice(stemLen));
+    else chunks[chunks.length - 1] += text.slice(stemLen);
+    let primary = info.primary;
+    if (primary < 0 && syllabic && info.syllables === 1) primary = 0;
+    if (primary >= chunks.length) primary = chunks.length - 1;
+    return {
+      ...info,
+      text,
+      key: lower,
+      chunks,
+      primary,
+      secondary: info.secondary.filter((i) => i < chunks.length),
+      syllables: info.syllables + (syllabic ? 1 : 0),
+      ipa: info.ipa ? info.ipa + suffixIPA(suf, b) : '',
+      pair: undefined,
+      ruby: info.ruby,
+      derivedFrom: info.derivedFrom ?? b,
+    };
+  }
+  return null;
+}
+
+/** refactor -> re + factor, multimodal -> multi + modal. Prefixes are unstressed. */
+function fromPrefix(text: string, norm: string, dict: Dictionary, custom: Map<string, CustomWord> | undefined, depth: number): WordInfo | null {
+  const lower = norm.toLowerCase();
+  for (const pre of PREFIXES) {
+    if (!lower.startsWith(pre) || lower.length - pre.length < 3) continue;
+    const rest = analyzeWord(text.slice(pre.length), dict, custom, depth + 1);
+    if (rest.source === 'guess' || rest.source === 'initialism' || rest.source === 'custom') continue;
+    const head = guessSplit(text.slice(0, pre.length));
+    const restPrimary = rest.primary >= 0 ? rest.primary : 0;
+    return {
+      ...rest,
+      text,
+      key: lower,
+      chunks: [...head, ...rest.chunks],
+      primary: head.length + restPrimary,
+      secondary: [],
+      syllables: head.length + rest.syllables,
+      ipa: '',
+      ruby: false,
+      say: undefined,
+      term: undefined,
+      pair: undefined,
+      derivedFrom: rest.derivedFrom ?? rest.text,
+    };
+  }
+  return null;
+}
+
+/** Use the curated split for dictionary terms when it agrees with CMU's syllable count. */
+function curatedChunks(text: string, t: Term | undefined, syllables: number): string[] | null {
+  if (!t?.syl || t.syl.length !== syllables) return null;
+  const chunks: string[] = [];
+  let at = 0;
+  for (const c of t.syl) { chunks.push(text.slice(at, at + c.length)); at += c.length; }
+  if (at !== text.length || chunks.some((c) => !c)) return null;
+  return chunks;
+}
+
+export function analyzeWord(text: string, dict: Dictionary, custom?: Map<string, CustomWord>, depth = 0): WordInfo {
   const norm = text.replace(/’/g, "'");
   const key = norm.toLowerCase();
   const base = { kind: 'word' as const, text, key };
@@ -185,30 +297,28 @@ export function analyzeWord(text: string, dict: Dictionary, custom?: Map<string,
 
   const isCaps = /^[A-Z]{2,5}s?$/.test(text) && !/^[A-Z]s$/.test(text);
   const looked = dict.lookup(key);
-  if (isCaps && !(looked && text.length >= 4)) {
-    const r = initialism(text);
-    return { ...base, ...r, source: 'initialism', syllables: r.chunks.length, hearable: true };
+  if (isCaps) {
+    const letters = text.replace(/s$/, '');
+    if (INITIALISMS.has(text) || INITIALISMS.has(letters) || (!looked && !dict.has(letters.toLowerCase()))) {
+      const r = initialism(text);
+      return { ...base, ...r, source: 'initialism', syllables: r.chunks.length, hearable: true };
+    }
   }
 
   if (looked) {
     const readings = looked.map((ph) => readingFromPhones(text, ph));
     const syllables = stressPattern(looked[0]).length;
+    const curated = curatedChunks(text, term, syllables);
+    if (curated) readings[0] = { ...readings[0], chunks: curated };
     const info: WordInfo = { ...base, ...readings[0], source: 'cmu', syllables, hearable: true, term };
     if (term) info.say = term.say;
     if (readings.length === 2) info.pair = { noun: readings[0], verb: readings[1], chosen: 'noun', guessed: true };
     return info;
   }
 
-  // Possessive or contraction on a known base: Python's, Kubernetes's.
-  const poss = /^(.+?)('s|')$/i.exec(norm);
-  if (poss) {
-    const inner = analyzeWord(text.slice(0, poss[1].length), dict, custom);
-    if (inner.source !== 'guess') {
-      const tail = text.slice(poss[1].length);
-      const chunks = inner.chunks.slice();
-      chunks[chunks.length - 1] += tail;
-      return { ...inner, text, key, chunks, pair: undefined };
-    }
+  if (depth < 2) {
+    const derived = fromSuffix(text, norm, dict, custom, depth) ?? fromPrefix(text, norm, dict, custom, depth);
+    if (derived) return derived;
   }
 
   const r = guessReading(text);
@@ -245,7 +355,7 @@ export function analyze(text: string, dict: Dictionary, opts: AnalyzeOptions = {
       const n = (seen.get(info.key) ?? 0) + 1;
       seen.set(info.key, n);
       const choice = opts.choices?.[`${info.key}#${n}`];
-      const chosen = choice ?? guessPartOfSpeech(wordAt(i, -1), wordAt(i, 1));
+      const chosen = choice ?? PAIR_DEFAULT[info.key] ?? guessPartOfSpeech(wordAt(i, -1), wordAt(i, 1));
       const reading = chosen === 'noun' ? info.pair.noun : info.pair.verb;
       Object.assign(info, reading);
       info.pair = { ...info.pair, chosen, guessed: !choice };
