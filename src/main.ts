@@ -349,7 +349,7 @@ function openPro(reason = ''): void {
     : `<p class="muted">Pro checkout opens soon. Until then, every Pro feature is listed here so you know what is coming.</p>`;
   const contact = config.licenseContactEmail
     ? `After paying, you get a license code by email from ${esc(config.licenseContactEmail)}, usually within a day.`
-    : 'After paying, you get a license code by email.';
+    : config.paypalUrl ? 'After paying, you get a license code by email.' : '';
   proDialog.innerHTML = `
     <form method="dialog" class="d-body">
       <h2 id="pro-title">${isPro ? 'You have Pro. Thank you.' : `StressPrompter Pro, ${config.proPrice} once`}</h2>

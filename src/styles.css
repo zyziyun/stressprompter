@@ -222,6 +222,7 @@ details p { color: var(--ink-2); margin: 8px 0 0; }
 /* ---------- prompter ---------- */
 .prompter { position: fixed; inset: 0; z-index: 100; background: #0c0c0d; color: #f4f4f5; --line: 30%; }
 .prompting { overflow: hidden; }
+.prompting .ad-slot, .prompting .adsbygoogle, .prompting .google-auto-placed { display: none !important; }
 .p-scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
 .p-scroller::-webkit-scrollbar { display: none; }
 .p-pad-top { height: var(--line); }
