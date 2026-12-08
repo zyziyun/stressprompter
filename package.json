@@ -18,7 +18,8 @@
     "license:keygen": "node scripts/license/keygen.ts",
     "license:sign": "node scripts/license/sign.ts",
     "check:data": "node scripts/check/data-sources.ts",
-    "tokens": "node scripts/build-tokens.ts"
+    "tokens": "node scripts/build-tokens.ts",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name stressprompter --branch main"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
