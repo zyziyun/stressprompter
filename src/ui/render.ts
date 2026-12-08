@@ -38,6 +38,13 @@ export function chunksHtml(t: WordInfo): string {
     .join('');
 }
 
+/** What a screen reader hears for a word: the word, then where the stress is. */
+export function spokenLabel(t: WordInfo, quiet: boolean): string {
+  if (t.say && (t.ruby || t.source === 'term')) return `${t.text}, say ${t.say}`;
+  if (!quiet && t.chunks.length > 1 && t.primary >= 0) return `${t.text}, stress on ${t.chunks[t.primary]}`;
+  return t.text;
+}
+
 /** Render analyzed tokens. Word elements carry data-i (token index) and data-n (word number). */
 export function renderTokens(tokens: Token[], opts: RenderOptions): string {
   let html = '';
@@ -49,9 +56,10 @@ export function renderTokens(tokens: Token[], opts: RenderOptions): string {
     }
     const cls = wordClasses(t, opts.mine, opts.markAll ?? true);
     const ipa = t.ipa ? ` data-ipa="/${esc(t.ipa)}/"` : '';
-    const attrs = `class="${cls}" data-i="${i}" data-n="${n++}"${ipa}`;
+    const label = spokenLabel(t, cls.includes('quiet'));
+    const attrs = `class="${cls}" data-i="${i}" data-n="${n++}"${ipa} role="button" tabindex="-1" aria-label="${esc(label)}"`;
     if (t.say && t.ruby && opts.sayHints) {
-      html += `<ruby ${attrs}>${chunksHtml(t)}<rt>${esc(t.say)}</rt></ruby>`;
+      html += `<ruby ${attrs}>${chunksHtml(t)}<rt aria-hidden="true">${esc(t.say)}</rt></ruby>`;
     } else {
       html += `<span ${attrs}>${chunksHtml(t)}</span>`;
     }

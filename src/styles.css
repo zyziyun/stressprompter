@@ -94,7 +94,6 @@ textarea:focus { outline: 2px solid var(--focus); outline-offset: 0; }
 .sy.p { color: var(--stress); font-weight: 750; }
 .w.quiet .sy.p { color: inherit; font-weight: inherit; }
 ruby.w { white-space: nowrap; }
-.sy.s2 { text-decoration: underline; text-decoration-color: #e9c4a8; text-underline-offset: 4px; }
 .dots .w.multi:not(.quiet) .sy:not(:last-child)::after { content: "·"; color: #b8b2a9; font-weight: 400; padding: 0 1px; }
 .w.flag { text-decoration: underline wavy var(--flag); text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .w.guess .sy { text-decoration: underline dotted var(--guess); text-underline-offset: 6px; }
@@ -108,6 +107,7 @@ ruby.w { ruby-position: over; }
 ruby.w rt { font-size: 0.6em; color: var(--say); font-weight: 650; letter-spacing: 0.02em; text-transform: none; }
 .term:not(ruby) .sy { color: inherit; }
 .w.term .sy.p { color: var(--stress); }
+body.card-open .ipa-hover .w[data-ipa]:hover::before { display: none; }
 .ipa-hover .w[data-ipa]:hover::before {
   content: attr(data-ipa); position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%);
   background: var(--ink); color: #fff; font-size: 0.8rem; line-height: 1.3; padding: 4px 8px; border-radius: 6px; white-space: nowrap;

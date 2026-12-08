@@ -10,6 +10,7 @@ import { renderTokens, esc, chunksHtml } from './ui/render.ts';
 import { Prompter } from './ui/prompter.ts';
 import { printMarked, printDrill } from './ui/print.ts';
 import { track } from './lib/analytics.ts';
+import { PAIR_LABELS } from './data/heteronyms.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
@@ -126,12 +127,15 @@ function showCard(index: number, anchor: HTMLElement): void {
     : `<span class="${t.primary === 0 ? 'p' : ''}">${esc(t.text)}</span>`;
   let source = '';
   if (t.term && t.term.conf !== 'dictionary') {
-    source = `<a href="${esc(t.term.src)}" target="_blank" rel="noopener">${esc(CONF_LABEL[t.term.conf])}</a>`;
+    const host = new URL(t.term.src).hostname.replace(/^www\./, '');
+    source = `${esc(CONF_LABEL[t.term.conf])}. Source: <a href="${esc(t.term.src)}" target="_blank" rel="noopener">${esc(host)}</a>`;
   } else source = esc(SOURCE_LABEL[t.source] ?? '');
+  if (t.derivedFrom && t.derivedFrom.toLowerCase() !== t.key) source += ` Built from <b>${esc(t.derivedFrom)}</b>.`;
+  const labels = PAIR_LABELS[t.key] ?? ['noun', 'verb'];
   const pair = t.pair
-    ? `<div class="c-pair" role="group" aria-label="Noun or verb">
-        <button type="button" data-c="noun" aria-pressed="${t.pair.chosen === 'noun'}">${chunksHtml({ ...t, ...t.pair.noun })} <small>noun</small></button>
-        <button type="button" data-c="verb" aria-pressed="${t.pair.chosen === 'verb'}">${chunksHtml({ ...t, ...t.pair.verb })} <small>verb</small></button>
+    ? `<div class="c-pair" role="group" aria-label="Choose the reading">
+        <button type="button" data-c="noun" aria-pressed="${t.pair.chosen === 'noun'}">${chunksHtml({ ...t, ...t.pair.noun })} <small>${esc(labels[0])}</small></button>
+        <button type="button" data-c="verb" aria-pressed="${t.pair.chosen === 'verb'}">${chunksHtml({ ...t, ...t.pair.verb })} <small>${esc(labels[1])}</small></button>
       </div><p class="c-small">${t.pair.guessed ? 'Picked from the words around it. Tap the right one to lock it in.' : 'You chose this reading.'}</p>`
     : '';
   const canHear = t.hearable && 'speechSynthesis' in window;
@@ -148,6 +152,7 @@ function showCard(index: number, anchor: HTMLElement): void {
       <button type="button" data-c="pit">${mine ? 'Remove from pitfalls' : 'Add to my pitfalls'}</button>
     </div>`;
   card.hidden = false;
+  document.body.classList.add('card-open');
   const r = anchor.getBoundingClientRect();
   const cw = Math.min(340, window.innerWidth - 24);
   card.style.width = `${cw}px`;
@@ -163,6 +168,7 @@ function showCard(index: number, anchor: HTMLElement): void {
 function hideCard(): void {
   if (card.hidden) return;
   card.hidden = true;
+  document.body.classList.remove('card-open');
   const back = marked.querySelector<HTMLElement>(`[data-i="${openCardIndex}"]`);
   openCardIndex = -1;
   back?.focus?.({ preventScroll: true });
@@ -357,9 +363,9 @@ function openPro(reason = ''): void {
       </ul>
       ${isPro ? '' : `<p class="d-small">No account and no subscription. ${contact} The code is checked inside your browser.</p>${buy}
       <label class="d-code">Have a license code?
-        <input type="text" name="code" autocomplete="off" spellcheck="false" placeholder="SP1-…" />
+        <input type="text" name="code" autocomplete="off" spellcheck="false" placeholder="SP1-…" aria-describedby="pro-msg" />
       </label>
-      <p class="d-msg" role="status"></p>`}
+      <p class="d-msg" id="pro-msg" role="status"></p>`}
       <div class="d-actions">
         ${isPro ? '' : '<button type="button" class="ghost" data-d="unlock">Unlock</button>'}
         <button type="submit" class="ghost">Close</button>
@@ -380,7 +386,11 @@ proDialog.addEventListener('click', async (e) => {
       msg.textContent = 'Pro is on. Thank you for supporting StressPrompter.';
       track('pro_unlock');
       refresh();
-    } else msg.textContent = 'That code did not check out. Copy the whole code from the email, starting with SP1.';
+    } else {
+      msg.textContent = 'That code did not check out. Copy the whole code from the email, starting with SP1.';
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+    }
   }
   if (e.target === proDialog) proDialog.close();
 });
