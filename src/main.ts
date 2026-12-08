@@ -2,6 +2,8 @@ import './styles.css';
 import { config } from './config.ts';
 import { DICT_FILE } from './data/dict-file.ts';
 import { SAMPLES } from './data/sample.ts';
+import { EXAMPLES } from './data/examples.ts';
+import { TERMS, slugOf } from './data/terms.ts';
 import { Dictionary, analyze, countWords, type Token, type WordInfo } from './lib/stress.ts';
 import { formatDuration } from './lib/follow.ts';
 import { store, newId, titleOf, type ScriptDoc, type Settings } from './lib/storage.ts';
@@ -305,7 +307,21 @@ async function loadDictionary(): Promise<void> {
   }
 }
 
+/** Word pages link to /?practice=<slug>: open that term's example sentence as a new script. */
+function practiceFromUrl(): void {
+  const slug = new URLSearchParams(location.search).get('practice');
+  if (!slug) return;
+  const term = TERMS.find((t) => slugOf(t.word) === slug);
+  history.replaceState(null, '', location.pathname);
+  if (!term || !EXAMPLES[term.word]) return;
+  const text = EXAMPLES[term.word];
+  doc = { id: newId(), title: `Practice: ${term.word}`, text, updated: Date.now() };
+  store.saveCurrent(doc);
+  track('practice', { word: term.word });
+}
+
 async function boot(): Promise<void> {
+  practiceFromUrl();
   input.value = doc.text;
   applyReadingView();
   await checkPro();

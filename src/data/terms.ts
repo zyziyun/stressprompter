@@ -9,6 +9,9 @@
 // Entries whose source could not be confirmed are removed, not guessed.
 // Nothing here is copied from other pronunciation lists.
 
+/** Date every source link in this list was last opened and checked by hand. */
+export const TERMS_CHECKED = '2026-12-08';
+
 export type Confidence = 'dictionary' | 'official' | 'reference' | 'usage';
 export type Category = 'tool' | 'company' | 'ai' | 'cs' | 'word';
 
