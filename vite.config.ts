@@ -6,7 +6,7 @@ import { LOCALES } from './src/core/i18n/index.ts';
 import { renderLocale } from './scripts/i18n-html.ts';
 import { light } from './src/core/tokens.ts';
 
-const PAGES: Record<string, string> = { 'index.html': '/', 'privacy.html': '/privacy.html', 'licenses.html': '/licenses.html' };
+const PAGES: Record<string, string> = { 'index.html': '/', 'privacy.html': '/privacy', 'licenses.html': '/licenses' };
 
 export default defineConfig({
   build: {
@@ -39,6 +39,8 @@ export default defineConfig({
         server.middlewares.use((req, _res, next) => {
           const m = /^\/(zh|fr|es)(\/[^?]*)?(\?.*)?$/.exec(req.url ?? '');
           if (m && !/\.(?!html)\w+$/.test(m[2] ?? '')) req.url = (m[2] && m[2] !== '/' ? m[2] : '/index.html') + (m[3] ?? '');
+          // Clean URLs, as Cloudflare Pages serves them: /privacy is privacy.html.
+          req.url = (req.url ?? '').replace(/^\/(privacy|licenses)(?=$|\?)/, '/$1.html');
           next();
         });
       },

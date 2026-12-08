@@ -34,7 +34,7 @@ describe('paths', () => {
   it('English stays at the root, others get a prefix', () => {
     expect(localePath('en', '/words/vite/')).toBe('/words/vite/');
     expect(localePath('zh', '/words/vite/')).toBe('/zh/words/vite/');
-    expect(localePath('fr', '/zh/privacy.html')).toBe('/fr/privacy.html');
+    expect(localePath('fr', '/zh/privacy')).toBe('/fr/privacy');
     expect(stripLocale('/es/')).toBe('/');
   });
   it('browser languages map to a locale or nothing', () => {

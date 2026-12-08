@@ -43,8 +43,8 @@ for (const t of TERMS) {
 type Extra = Term & { wrong?: string; added?: string };
 const pages: { path: string; lastmod: string }[] = [
   { path: '/', lastmod: changed('index.html', 'src') },
-  { path: '/privacy.html', lastmod: changed('privacy.html') },
-  { path: '/licenses.html', lastmod: changed('licenses.html') },
+  { path: '/privacy', lastmod: changed('privacy.html') },
+  { path: '/licenses', lastmod: changed('licenses.html') },
 ];
 
 function sylHtml(w: WordInfo): string {
@@ -79,7 +79,7 @@ ${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</sc
 <style>${css}</style></head><body>
 <header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
 <main>${o.body}</main>
-<footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses.html')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy.html')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
+<footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
 </body></html>`;
   }
 
@@ -154,8 +154,8 @@ ${ORDER.map((c) => `<h2><a href="${L(`/words/topic/${CAT_SLUG[c]}/`)}">${esc(cat
   pages.push({ path: L('/words/'), lastmod: termsDate });
   if (locale !== 'en') {
     pages.push({ path: L('/'), lastmod: changed('index.html', 'src') });
-    pages.push({ path: L('/privacy.html'), lastmod: changed('privacy.html') });
-    pages.push({ path: L('/licenses.html'), lastmod: changed('licenses.html') });
+    pages.push({ path: L('/privacy'), lastmod: changed('privacy.html') });
+    pages.push({ path: L('/licenses'), lastmod: changed('licenses.html') });
   }
 
   // ---- 404, English only: Vercel serves one /404.html for every path ----
