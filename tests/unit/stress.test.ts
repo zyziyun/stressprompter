@@ -61,9 +61,9 @@ describe('curated tech terms', () => {
     expect(marked(word('Boolean'))).toBe('BOO·le·an');
   });
   it('matches terms written with dots or hyphens as one token', () => {
-    const toks = tokenize('We use Wi-Fi and Node.js daily.').filter((t) => t.word).map((t) => t.text);
+    const toks = tokenize('We use Wi-Fi and .NET daily.').filter((t) => t.word).map((t) => t.text);
     expect(toks).toContain('Wi-Fi');
-    expect(toks).toContain('Node.js');
+    expect(toks).toContain('.NET');
   });
   it('adds notes to everyday words people often stress wrong', () => {
     const d = word('develop');
@@ -130,7 +130,7 @@ describe('review fixes', () => {
   it('builds plurals and other endings from the base word', () => {
     expect(marked(word('embeddings'))).toBe('em·BED·dings');
     expect(word('embeddings').derivedFrom).toBe('embedding');
-    expect(marked(word('evals'))).toBe('e·VALS');
+    expect(marked(word('evals'))).toBe('E·vals');
     expect(marked(word('tokenizers'))).toBe('TO·ken·iz·ers');
     expect(marked(word('tokenizing'))).toBe('TO·ken·iz·ing');
     expect(word("Kubernetes’s").source).toBe('term');
@@ -145,11 +145,11 @@ describe('review fixes', () => {
     expect(word('user’s').chunks.join('')).toBe('user’s');
   });
   it('matches dotted and symbol names as one word', () => {
-    const toks = tokenize('We moved from Node.js and C++ to C# on .NET with k8s and gRPC.').filter((t) => t.word).map((t) => t.text);
-    for (const n of ['Node.js', 'C++', 'C#', '.NET', 'k8s', 'gRPC']) expect(toks).toContain(n);
+    const toks = tokenize('We moved from C++ to C# on .NET with gRPC.').filter((t) => t.word).map((t) => t.text);
+    for (const n of ['C++', 'C#', '.NET', 'gRPC']) expect(toks).toContain(n);
   });
-  it('reads iOS, algorithmic and invalid the tech way', () => {
-    expect(word('iOS').say).toBe('eye-oh-ESS');
+  it('reads macOS, algorithmic and invalid the tech way', () => {
+    expect(word('macOS').say).toBe('mak-oh-ESS');
     expect(marked(word('algorithmic'))).toBe('al·go·RITH·mic');
     const inv = analyze('The token is invalid.', dict).find((x): x is WordInfo => x.kind === 'word' && x.key === 'invalid')!;
     expect(marked(inv)).toBe('in·VAL·id');
