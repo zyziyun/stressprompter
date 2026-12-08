@@ -17,5 +17,5 @@ a { color: inherit; text-underline-offset: 3px; }
 .lang-pick select { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background-color: var(--card); color: var(--ink); font: inherit; font-size: 1rem; }
 .page-foot { max-width: 900px; margin: 0 auto; padding: 8px 24px 40px; color: var(--ink-2); border-top: 1px solid var(--line); }
 .langs { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.langs a, .langs span { display: inline-flex; align-items: center; min-height: 48px; }
+.langs a, .langs span { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; }
 .langs [aria-current] { color: var(--ink); font-weight: 650; }

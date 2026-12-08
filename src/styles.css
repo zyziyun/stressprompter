@@ -19,7 +19,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .primary { white-space: nowrap; background: var(--stress); color: var(--card); border: 0; border-radius: 8px; padding: 12px 30px; font-size: 1.12rem; font-weight: 650; }
 .primary:hover { background: var(--stress-hover); }
 .inline-btn { border: 0; background: none; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--say); }
-.pro-tag { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; background: var(--flag-bg); color: var(--flag); border-radius: 4px; padding: 1px 6px; }
+.pro-tag { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; background: var(--flag-bg); color: var(--flag); border-radius: 4px; padding: 1px 6px; }
 .is-pro .pro-tag { background: var(--ok-bg); color: var(--ok); }
 
 /* ---------- header ---------- */
@@ -79,8 +79,8 @@ textarea:focus { outline: 3px solid var(--focus); outline-offset: 0; }
 
 /* ---------- marked words ---------- */
 .w { cursor: pointer; border-radius: 6px; position: relative; }
-/* Tap target: at least 44px tall without changing the line box. */
-.marked .w { padding-block: max(0px, calc((44px - 1.2em) / 2)); }
+/* Tap target: at least 48px tall without changing the line box. */
+.marked .w { padding-block: max(0px, calc((48px - 1.2em) / 2)); }
 .w:hover { background: var(--hover); }
 .sy.p { color: var(--stress); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 0.22em; }
 .w.quiet .sy.p { color: inherit; font-weight: inherit; text-decoration: none; }
@@ -112,7 +112,7 @@ body.card-open .ipa-hover .w[data-ipa]:hover::before { display: none; }
 .key-p { color: var(--stress); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 0.22em; }
 .key-say { color: var(--say); }
 .key-flag { text-decoration: underline wavy var(--flag); text-underline-offset: 4px; }
-.key-pair { color: var(--card); background: var(--pair); border-radius: 4px; padding: 0 5px; font-size: 0.85rem; }
+.key-pair { color: var(--card); background: var(--pair); border-radius: 4px; padding: 0 5px; font-size: 0.9rem; }
 .key-guess { text-decoration: underline dotted var(--guess); text-underline-offset: 4px; font-weight: 400; }
 .key-unv { text-decoration: underline dashed var(--guess); text-underline-offset: 4px; font-weight: 400; }
 
@@ -334,7 +334,7 @@ details p { color: var(--ink-2); margin: 0 0 16px; font-size: 1.05rem; }
   font: inherit; font-size: 1rem; cursor: pointer;
 }
 .langs { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; }
-.langs a, .langs span { display: inline-flex; align-items: center; min-height: 48px; }
+.langs a, .langs span { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; }
 .langs [aria-current] { color: var(--ink); font-weight: 650; }
 .c-wrong { color: var(--ink-2); margin: 2px 0 6px; text-decoration: line-through; text-decoration-color: var(--stress-line); }
 @media (max-width: 860px) {
