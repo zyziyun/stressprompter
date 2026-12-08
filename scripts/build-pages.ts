@@ -1,11 +1,12 @@
 // After `vite build`: static word pages, topic pages and the word index in every locale,
-// plus a 404 page, /health.json, sitemap.xml, robots.txt and data/terms.json.
+// plus a 404 page, /health.json, sitemap.xml, robots.txt, data/terms.json and word-of-day.json.
 // Runs in Node with type stripping.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { config } from '../src/core/config.ts';
 import { TERMS, TERMS_CHECKED, slugOf, type Term, type Category } from '../src/core/data/terms.ts';
 import { EXAMPLES } from '../src/core/data/examples.ts';
+import { dailySchedule } from '../src/core/data/daily.ts';
 import { Dictionary, analyze, analyzeWord, type WordInfo } from '../src/core/lib/stress.ts';
 import { LOCALES, LOCALE_TAGS, makeT, localePath, type Locale, type MessageKey } from '../src/core/i18n/index.ts';
 import { hreflangTags, switcherHtml, langLinksHtml, bootScript } from './i18n-html.ts';
@@ -189,5 +190,8 @@ writeFileSync(
 // One static content source for other shells (mini program, native, desktop).
 mkdirSync('dist/data', { recursive: true });
 writeFileSync('dist/data/terms.json', `${JSON.stringify({ checked: TERMS_CHECKED, locales: LOCALES, terms: TERMS.map((x) => ({ ...x, slug: slugOf(x.word), example: EXAMPLES[x.word] ?? null, notes: Object.fromEntries(LOCALES.map((l) => [l, noteFor(l, x)])) })) })}\n`);
+// Word of the day for home-screen widgets: today and the next 30 days, UTC dates.
+const days = dailySchedule(new Date(), 31, SITE, (w) => analyzeWord(w, dict).ipa);
+writeFileSync('dist/word-of-day.json', `${JSON.stringify({ generated: built, today: days[0], next: days.slice(1) })}\n`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`wrote ${TERMS.length} word pages x ${LOCALES.length} locales, topic pages, indexes, 404, health.json, sitemap.xml with ${pages.length} URLs, robots.txt, data/terms.json`);
+console.log(`wrote ${TERMS.length} word pages x ${LOCALES.length} locales, topic pages, indexes, 404, health.json, sitemap.xml with ${pages.length} URLs, robots.txt, data/terms.json, word-of-day.json`);
