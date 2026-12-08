@@ -23,6 +23,8 @@ describe('curated term list', () => {
     expect(capsIndex(t.say)).toBeGreaterThanOrEqual(0);
     expect(sayParts(t.say).filter((p) => p === p.toUpperCase() && /[A-Z]/.test(p))).toHaveLength(1);
     if (t.conf !== 'dictionary') expect(t.ipa).not.toBe('');
+    if (t.conf === 'official') expect(t.src).not.toMatch(/wikipedia\.org/);
+    if (t.conf === 'dictionary') expect(t.src).toBe('https://github.com/cmusphinx/cmudict');
   });
 
   it('has unique words and slugs', () => {

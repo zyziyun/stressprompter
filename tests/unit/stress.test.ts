@@ -16,7 +16,7 @@ const word = (text: string) => analyzeWord(text, dict);
 describe('dictionary words', () => {
   it('marks the stressed syllable', () => {
     expect(marked(word('develop'))).toBe('de·VEL·op');
-    expect(marked(word('hierarchy'))).toBe('HI·e·rar·chy');
+    expect(marked(word('hierarchy'))).toBe('HI·er·ar·chy');
     expect(marked(word('photography'))).toBe('pho·TOG·ra·phy');
     expect(word('develop').source).toBe('cmu');
   });
@@ -34,7 +34,8 @@ describe('dictionary words', () => {
   it('handles possessives on known words', () => {
     const w = word("Python's");
     expect(w.chunks.join('')).toBe("Python's");
-    expect(w.source).toBe('term' === w.source ? 'term' : 'cmu');
+    expect(w.source).toBe('cmu');
+    expect(w.primary).toBe(0);
   });
   it('makes IPA with a stress mark', () => {
     expect(word('develop').ipa).toBe('dɪˈvɛləp');
@@ -115,6 +116,61 @@ describe('noun and verb pairs', () => {
   });
 });
 
+describe('review fixes', () => {
+  it('reads shouted words as words, and real initialisms as letters', () => {
+    const t = analyze('THE API IS FAST AND YOU CAN SEE WHY. AI and ML too.', dict).filter((x): x is WordInfo => x.kind === 'word');
+    const src = Object.fromEntries(t.map((x) => [x.text, x.source]));
+    expect(src.THE).toBe('cmu');
+    expect(src.IS).toBe('cmu');
+    expect(src.AND).toBe('cmu');
+    expect(src.WHY).toBe('cmu');
+    expect(src.API).toBe('initialism');
+    expect(src.AI).toBe('initialism');
+    expect(src.ML).toBe('initialism');
+  });
+  it('builds plurals and other endings from the base word', () => {
+    expect(marked(word('embeddings'))).toBe('em·BED·dings');
+    expect(word('embeddings').derivedFrom).toBe('embedding');
+    expect(marked(word('evals'))).toBe('e·VALS');
+    expect(marked(word('tokenizers'))).toBe('TO·ken·iz·ers');
+    expect(marked(word('tokenizing'))).toBe('TO·ken·iz·ing');
+    expect(word("Kubernetes’s").source).toBe('term');
+  });
+  it('builds prefixed words from the base word', () => {
+    expect(marked(word('refactor'))).toBe('re·FAC·tor');
+    expect(marked(word('reranker'))).toBe('re·RANK·er');
+    expect(marked(word('multimodal'))).toBe('mul·ti·MO·dal');
+  });
+  it('splits words with a curly apostrophe', () => {
+    expect(word('user’s').chunks.length).toBe(2);
+    expect(word('user’s').chunks.join('')).toBe('user’s');
+  });
+  it('matches dotted and symbol names as one word', () => {
+    const toks = tokenize('We moved from Node.js and C++ to C# on .NET with k8s and gRPC.').filter((t) => t.word).map((t) => t.text);
+    for (const n of ['Node.js', 'C++', 'C#', '.NET', 'k8s', 'gRPC']) expect(toks).toContain(n);
+  });
+  it('reads iOS, algorithmic and invalid the tech way', () => {
+    expect(word('iOS').say).toBe('eye-oh-ESS');
+    expect(marked(word('algorithmic'))).toBe('al·go·RITH·mic');
+    const inv = analyze('The token is invalid.', dict).find((x): x is WordInfo => x.kind === 'word' && x.key === 'invalid')!;
+    expect(marked(inv)).toBe('in·VAL·id');
+  });
+  it('never marks a whole word as one block when the split fails', () => {
+    expect(word('Nvidia').say).toBe('en-VID-ee-uh');
+    expect(word('Nvidia').ruby).toBe(true);
+  });
+  it('splits double letters and clusters sensibly', () => {
+    expect(marked(word('middle'))).toBe('MID·dle');
+    expect(word('GitHub').chunks).toEqual(['Git', 'Hub']);
+  });
+  it('gives screen readers the stressed part', () => {
+    const html = renderTokens(analyze('deploy Kubernetes', dict), { sayHints: true, mine: new Set() });
+    expect(html).toContain('aria-label="deploy, stress on ploy"');
+    expect(html).toContain('aria-label="Kubernetes, say koo-ber-NET-eez"');
+    expect(html).toContain('<rt aria-hidden="true">');
+  });
+});
+
 describe('custom words', () => {
   it('shows your own respelling', () => {
     const t = analyze('Hi, I am Ziyun.', dict, { custom: [{ word: 'Ziyun', say: 'ZEE-yoon' }] }).find((x): x is WordInfo => x.kind === 'word' && x.key === 'ziyun')!;
@@ -134,7 +190,7 @@ describe('rendering', () => {
   it('adds ruby respellings only when hints are on', () => {
     const on = renderTokens(analyze('Nginx', dict), { sayHints: true, mine: new Set() });
     const off = renderTokens(analyze('Nginx', dict), { sayHints: false, mine: new Set() });
-    expect(on).toContain('<rt>en-jin-EKS</rt>');
+    expect(on).toContain('en-jin-EKS</rt>');
     expect(off).not.toContain('<rt>');
   });
   it('numbers words in order for the prompter', () => {
