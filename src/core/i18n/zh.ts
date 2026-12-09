@@ -286,4 +286,10 @@ export const zh: Messages = {
   'lic.listP': '技术和 AI 词表是为 StressPrompter 编写的。每个词条都链接到它的来源：有项目官方文档的用官方文档，没有的用附有 IPA 的参考资料，日常词汇用 CMU 发音词典。没有复制任何其他发音网站的数据。查看<a href="{{@/words/}}">全部技术词</a>。',
   'lic.appH': 'StressPrompter',
   'lic.appP': '应用本身的代码采用 MIT 许可。<a href="%REPO%">GitHub 上的源代码</a>。',
+
+  // ---- X follow card ----
+  'xcard.head': '读顺了吧？下一个小工具也在路上。',
+  'xcard.body': '这样的免费小工具我会一个个做出来，在 X 上关注我，下一个出来第一时间看到。',
+  'xcard.follow': '关注 @Wendy_YunZi',
+  'xcard.close': '关闭',
 };

@@ -345,3 +345,22 @@ details p { color: var(--ink-2); margin: 0 0 16px; font-size: 1.05rem; }
   .top-nav a[href$="/words/"] { display: none; }
   .brand { font-size: 1.1rem; }
 }
+
+/* ---- X follow card ---- */
+.xcard { box-sizing: border-box; width: 340px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 18px 16px; box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 12%, transparent); font-family: var(--font); animation: xcard-in 0.35s ease-out both; }
+.xcard-float { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 40; }
+.xcard-inline { position: relative; margin: 20px auto 0; max-width: 520px; width: auto; box-shadow: none; }
+.xcard-close { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--ink-2); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.xcard-close:hover { background: var(--hover); color: var(--ink); }
+.xcard-who { display: flex; align-items: center; gap: 12px; padding-right: 36px; }
+.xcard-who img { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.xcard-name { margin: 0; font-weight: 650; font-size: 1rem; }
+.xcard-bio { margin: 2px 0 0; color: var(--ink-2); font-size: 0.9rem; }
+.xcard-head { margin: 14px 0 4px; font-family: var(--read); font-size: 1.12rem; line-height: 1.35; }
+.xcard-body { margin: 0 0 14px; color: var(--ink-2); font-size: 0.95rem; line-height: 1.45; }
+.xcard-follow { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--card); text-decoration: none; font-weight: 650; font-size: 0.98rem; }
+.xcard-follow:hover { background: var(--stress-hover); }
+.xcard-close:focus-visible, .xcard-follow:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@keyframes xcard-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xcard { animation: none; } }
+@media print { .xcard { display: none; } }

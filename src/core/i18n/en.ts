@@ -287,6 +287,12 @@ export const en = {
   'lic.listP': 'The tech and AI word list was written for StressPrompter. Each entry links to its source: the project\'s own documentation where one exists, a reference work with IPA otherwise, or the CMU dictionary for everyday words. No other pronunciation site\'s data was copied. See <a href="{{@/words/}}">all tech words</a>.',
   'lic.appH': 'StressPrompter',
   'lic.appP': 'The app\'s own code is MIT licensed. <a href="%REPO%">Source on GitHub</a>.',
+
+  // ---- X follow card ----
+  'xcard.head': 'Read it right? The next tool is on its way.',
+  'xcard.body': 'I build small free tools like this one. Follow me on X to catch the next one.',
+  'xcard.follow': 'Follow @Wendy_YunZi',
+  'xcard.close': 'Close',
 } as const;
 
 export type MessageKey = keyof typeof en;

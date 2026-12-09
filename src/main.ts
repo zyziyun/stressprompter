@@ -17,6 +17,7 @@ import { setupCard } from './ui/card.ts';
 import { setupRecent } from './ui/recent.ts';
 import { setupProDialog, setupCustomDialog } from './ui/dialogs.ts';
 import { setupMoney } from './ui/money.ts';
+import { setupXcard } from './ui/xcard.ts';
 import { $ } from './ui/dom.ts';
 import { t } from './ui/i18n.ts';
 import type { AppContext } from './ui/context.ts';
@@ -26,6 +27,7 @@ const marked = $('#marked');
 const stats = $('#stats');
 const dictStatus = $('#dict-status');
 const wpmInput = $<HTMLInputElement>('#target-wpm');
+const xcard = setupXcard($('.workspace'), () => [marked, $('#start-btn'), $('#card')]);
 
 const dict = new Dictionary();
 let dictReady = false;
@@ -200,12 +202,13 @@ function startPrompter(): void {
   clearTimeout(renderTimer);
   refresh();
   flushSave();
+  const openedAt = performance.now();
   prompter = new Prompter({
     tokens,
     settings,
     mine: mineSet(),
     onSettings: (s) => { settings = s; store.saveSettings(s); wpmInput.value = String(s.wpm); },
-    onClose: () => { prompter = null; refresh(); },
+    onClose: () => { prompter = null; refresh(); xcard.sessionEnded(performance.now() - openedAt); },
   });
   prompter.open();
   track('prompter_start', { words: countWords(tokens) });

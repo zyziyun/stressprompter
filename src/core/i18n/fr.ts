@@ -286,4 +286,10 @@ export const fr: Messages = {
   'lic.listP': 'La liste de mots tech et IA a été rédigée pour StressPrompter. Chaque entrée renvoie à sa source : la documentation du projet quand elle existe, sinon un ouvrage de référence avec IPA, ou le dictionnaire CMU pour les mots courants. Aucune donnée d’un autre site de prononciation n’a été copiée. Voir <a href="{{@/words/}}">tous les mots tech</a>.',
   'lic.appH': 'StressPrompter',
   'lic.appP': 'Le code de l’appli est sous licence MIT. <a href="%REPO%">Code source sur GitHub</a>.',
+
+  // ---- X follow card ----
+  'xcard.head': 'Bien lu ? Le prochain outil arrive.',
+  'xcard.body': 'Je fais de petits outils gratuits comme celui-ci. Suivez-moi sur X pour ne pas rater le prochain.',
+  'xcard.follow': 'Suivre @Wendy_YunZi',
+  'xcard.close': 'Fermer',
 };

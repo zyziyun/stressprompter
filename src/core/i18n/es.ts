@@ -286,4 +286,10 @@ export const es: Messages = {
   'lic.listP': 'La lista de palabras técnicas y de IA se escribió para StressPrompter. Cada entrada enlaza a su fuente: la documentación del propio proyecto cuando existe; si no, una obra de referencia con AFI, o el diccionario CMU para las palabras comunes. No se copiaron datos de ningún otro sitio de pronunciación. Ver <a href="{{@/words/}}">todas las palabras técnicas</a>.',
   'lic.appH': 'StressPrompter',
   'lic.appP': 'El código de la app tiene licencia MIT. <a href="%REPO%">Código fuente en GitHub</a>.',
+
+  // ---- X follow card ----
+  'xcard.head': '¿Te salió bien? La próxima herramienta ya viene.',
+  'xcard.body': 'Hago herramientas pequeñas y gratis como esta. Sígueme en X para no perderte la próxima.',
+  'xcard.follow': 'Seguir @Wendy_YunZi',
+  'xcard.close': 'Cerrar',
 };
