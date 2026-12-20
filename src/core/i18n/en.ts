@@ -3,6 +3,19 @@
 // {{@/path}} is a link that gets the page's locale prefix.
 export const en = {
   // ---- page meta ----
+  'studio.review': 'Preview',
+  'studio.edit': 'Edit',
+  'studio.all': 'Select all',
+  'studio.options': 'Markings',
+  'studio.stress': 'Stress',
+  'studio.tap': 'Tap a word for pronunciation',
+  'studio.practice': 'Words to practice',
+  'studio.pace': 'Pace',
+  'studio.sample': 'Sample',
+  'studio.device': 'On this device',
+  'studio.intro': 'Show tip',
+  'studio.marked': 'Stress preview',
+  'studio.chars': '{n} characters',
   'meta.title': 'StressPrompter: a teleprompter that marks word stress for non-native English speakers',
   'meta.desc': 'Paste your English script and read it on camera with the stressed syllable of every long word marked, plus how to say tech names like Kubernetes, Nginx and Vite. Free, offline, nothing leaves your browser.',
   'meta.ogTitle': 'StressPrompter: read your English script with the stress marked',

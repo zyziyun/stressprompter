@@ -2,6 +2,19 @@
 import type { Messages } from './en.ts';
 export const es: Messages = {
   // ---- page meta ----
+  'studio.review': 'Vista previa',
+  'studio.edit': 'Editar',
+  'studio.all': 'Seleccionar todo',
+  'studio.options': 'Marcas',
+  'studio.stress': 'Acento',
+  'studio.tap': 'Toca una palabra para ver cómo se pronuncia',
+  'studio.practice': 'Palabras para practicar',
+  'studio.pace': 'Ritmo',
+  'studio.sample': 'Ejemplo',
+  'studio.device': 'En este dispositivo',
+  'studio.intro': 'Mostrar consejo',
+  'studio.marked': 'Acento tónico',
+  'studio.chars': '{n} caracteres',
   'meta.title': 'StressPrompter: un teleprompter que marca el acento de las palabras en inglés para hablantes no nativos',
   'meta.desc': 'Pega tu guion en inglés y léelo ante la cámara con la sílaba tónica de cada palabra larga marcada, además de cómo se dicen nombres técnicos como Kubernetes, Nginx y Vite. Gratis, funciona sin conexión y nada sale de tu navegador.',
   'meta.ogTitle': 'StressPrompter: lee tu guion en inglés con el acento marcado',

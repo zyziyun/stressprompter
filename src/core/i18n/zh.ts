@@ -2,6 +2,19 @@
 import type { Messages } from './en.ts';
 export const zh: Messages = {
   // ---- page meta ----
+  'studio.review': '预读',
+  'studio.edit': '编辑',
+  'studio.all': '全选',
+  'studio.options': '标注设置',
+  'studio.stress': '重读音节',
+  'studio.tap': '点词查读音',
+  'studio.practice': '稿中难词',
+  'studio.pace': '语速',
+  'studio.sample': '示例稿',
+  'studio.device': '本机编辑',
+  'studio.intro': '显示入门提示',
+  'studio.marked': '重音预览',
+  'studio.chars': '{n} 字符',
   'meta.title': 'StressPrompter：给非母语者用的英文提词器，标出每个词的重音',
   'meta.desc': '粘贴你的英文稿子，对着镜头读的时候，每个长词的重读音节都会标出来，还会告诉你 Kubernetes、Nginx、Vite 这类技术名词怎么读。免费，可离线使用，内容不会离开你的浏览器。',
   'meta.ogTitle': 'StressPrompter：读英文稿子，重音都标好了',

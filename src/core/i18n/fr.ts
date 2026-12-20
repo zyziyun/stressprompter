@@ -2,6 +2,19 @@
 import type { Messages } from './en.ts';
 export const fr: Messages = {
   // ---- page meta ----
+  'studio.review': 'Aperçu',
+  'studio.edit': 'Modifier',
+  'studio.all': 'Tout sélectionner',
+  'studio.options': 'Repères',
+  'studio.stress': 'Accent',
+  'studio.tap': 'Touchez un mot pour sa prononciation',
+  'studio.practice': 'Mots à travailler',
+  'studio.pace': 'Débit',
+  'studio.sample': 'Exemple',
+  'studio.device': 'Sur cet appareil',
+  'studio.intro': 'Afficher le conseil',
+  'studio.marked': 'Accent tonique',
+  'studio.chars': '{n} caractères',
   'meta.title': 'StressPrompter : un prompteur qui marque l’accent tonique des mots anglais, pour les non-anglophones',
   'meta.desc': 'Collez votre texte en anglais et lisez-le face caméra : la syllabe accentuée de chaque mot long est marquée, et les noms techniques comme Kubernetes, Nginx et Vite sont accompagnés de leur prononciation. Gratuit, utilisable hors ligne, rien ne quitte votre navigateur.',
   'meta.ogTitle': 'StressPrompter : lisez votre texte anglais avec l’accent marqué',

@@ -1,4 +1,5 @@
 import './styles.css';
+import './studio.css';
 import { config } from './core/config.ts';
 import { DICT_FILE } from './core/data/dict-file.ts';
 import { SAMPLES } from './core/data/sample.ts';
@@ -56,8 +57,10 @@ function refresh(): void {
     // Keep the "paste a script first" hint if the dictionary finishes loading after a click.
     if (stats.textContent !== t('stats.pasteFirst')) stats.textContent = '';
     tokens = [];
+    updateStudio();
     return;
   }
+  stats.classList.add('sr-only');
   tokens = analyze(text, dict, { custom: isPro ? store.custom() : [], choices: store.choices(doc.id) });
   let body = marked.querySelector<HTMLDivElement>('.marked-body');
   if (!body) {
@@ -69,6 +72,8 @@ function refresh(): void {
   marked.classList.toggle('dots', settings.dots);
   marked.classList.toggle('ipa-hover', settings.ipaHover);
   spaceHints(body);
+  updateStudio();
+  if (document.activeElement === input) alignWord();
   stats.textContent = summary(tokens.filter((t): t is WordInfo => t.kind === 'word'));
 }
 
@@ -109,10 +114,15 @@ function flushSave(): void {
 }
 // Don't lose the last keystrokes when the tab closes or goes to the background.
 window.addEventListener('pagehide', flushSave);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSave();
+});
 
 function loadDoc(d: ScriptDoc): void {
+  flushSave();
+  marked.scrollTop = 0;
   doc = d;
+  mode(false);
   input.value = d.text;
   store.saveCurrent(doc);
   refresh();
@@ -138,7 +148,20 @@ const pro = setupProDialog(ctx, $<HTMLDialogElement>('#pro-dialog'));
 const custom = setupCustomDialog(ctx, $<HTMLDialogElement>('#custom-dialog'));
 
 let renderTimer = 0;
+let replacingScript = false;
+input.addEventListener('beforeinput', (e) => {
+  replacingScript =
+    (e as InputEvent).inputType === 'insertFromPaste' &&
+    input.selectionStart === 0 &&
+    input.selectionEnd === input.value.length;
+});
 input.addEventListener('input', () => {
+  // A new pasted script should be ready to read from the beginning. Leave partial edits untouched.
+  if (replacingScript) {
+    input.setSelectionRange(0, 0);
+    input.scrollTop = marked.scrollTop = 0;
+  }
+  replacingScript = false;
   clearTimeout(renderTimer);
   renderTimer = window.setTimeout(refresh, input.value.length > 20000 ? 400 : 120);
   card.hide();
@@ -157,7 +180,12 @@ $('#pitfall-list').addEventListener('click', (e) => {
 // ---------- settings ----------
 
 type Toggle = 'dots' | 'ipaHover' | 'sayHints' | 'markAll';
-const TOGGLES: [string, Toggle][] = [['#opt-dots', 'dots'], ['#opt-all', 'markAll'], ['#opt-ipa', 'ipaHover'], ['#opt-say', 'sayHints']];
+const TOGGLES: [string, Toggle][] = [
+  ['#opt-dots', 'dots'],
+  ['#opt-all', 'markAll'],
+  ['#opt-ipa', 'ipaHover'],
+  ['#opt-say', 'sayHints'],
+];
 for (const [id, key] of TOGGLES) {
   const el = $<HTMLInputElement>(id);
   el.checked = settings[key];
@@ -176,29 +204,179 @@ wpmInput.addEventListener('change', () => {
   refresh();
 });
 
-function setReadingView(on: boolean): void {
-  settings = { ...settings, readingView: on };
+const slider = $<HTMLInputElement>('#tempo');
+const prefs = $<HTMLDetailsElement>('#prefs');
+const mobile = matchMedia('(max-width: 760px)');
+let mobileEdit = false,
+  focusMode = settings.readingView;
+const source = $('.source'),
+  stage = $('.stage');
+function layout() {
+  const editOnly = mobile.matches && mobileEdit;
+  const placeholder = t('ws.placeholder').replaceAll('&#10;', '\n');
+  input.placeholder = mobile.matches ? placeholder.split('\n')[0] : placeholder;
+  const samples = $('.samples');
+  const dest = editOnly ? $('#quickSamples') : $('#empty-state');
+  if (samples.parentElement !== dest) dest.append(samples);
+  source.hidden = mobile.matches ? !mobileEdit : focusMode;
+  stage.hidden = editOnly;
+  $('.panels').classList.toggle('wide', source.hidden || stage.hidden);
+  $('#read').setAttribute('aria-pressed', String(!editOnly));
+  $('#edit').setAttribute('aria-pressed', String(editOnly));
+  $('#focusmode').setAttribute('aria-pressed', String(focusMode));
+  $('#focusmode span').textContent = focusMode ? t('ws.show') : t('ws.hide');
+  if (!editOnly) requestAnimationFrame(() => spaceHints(marked));
+}
+function mode(editing: boolean) {
+  mobileEdit = editing;
+  if (editing && !mobile.matches && focusMode) {
+    focusMode = false;
+    settings = { ...settings, readingView: false };
+    store.saveSettings(settings);
+  }
+  layout();
+}
+mobile.addEventListener('change', layout);
+$('#focusmode').onclick = () => {
+  focusMode = !focusMode;
+  settings = { ...settings, readingView: focusMode };
   store.saveSettings(settings);
-  applyReadingView();
-  requestAnimationFrame(() => { const b = marked.querySelector<HTMLElement>('.marked-body'); if (b) spaceHints(b); });
+  layout();
+};
+$('#selectAll').onclick = () => {
+  input.focus();
+  input.select();
+};
+try {
+  $('.welcome').hidden = localStorage.getItem('studio-v4-hint') === 'closed';
+} catch {}
+$('#dismiss').onclick = () => {
+  $('.welcome').hidden = true;
+  try {
+    localStorage.setItem('studio-v4-hint', 'closed');
+  } catch {}
+};
+$('#showIntro').onclick = () => {
+  $('.welcome').hidden = false;
+  prefs.open = false;
+  try {
+    localStorage.removeItem('studio-v4-hint');
+  } catch {}
+};
+// Match the caret by token offset, including spaces and punctuation. The panes wrap differently.
+function alignWord() {
+  if (stage.hidden || !tokens.length) return;
+  const caret = input.selectionDirection === 'backward' ? input.selectionStart : input.selectionEnd;
+  if (caret === 0) {
+    marked.scrollTop = 0;
+    return;
+  }
+  let offset = 0,
+    index = -1;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    offset += token.text.length;
+    if (token.kind === 'word') index = i;
+    if (offset >= caret && index >= 0) break;
+  }
+  const word = marked.querySelector<HTMLElement>('[data-i="' + index + '"]');
+  if (!word) return;
+  const top = word.getBoundingClientRect().top - marked.getBoundingClientRect().top;
+  if (top < 32 || top + word.offsetHeight > marked.clientHeight - 20) marked.scrollTop += top - marked.clientHeight * 0.43;
 }
-function applyReadingView(): void {
-  document.body.classList.toggle('reading-view', settings.readingView);
-  const btn = $('[data-action="reading-view"]');
-  btn.setAttribute('aria-pressed', String(settings.readingView));
-  btn.textContent = settings.readingView ? t('ws.show') : t('ws.hide');
+input.addEventListener('scroll', () => {
+  if (stage.hidden || source.hidden) return;
+  const room = input.scrollHeight - input.clientHeight;
+  if (room > 0) marked.scrollTop = ((marked.scrollHeight - marked.clientHeight) * input.scrollTop) / room;
+});
+input.addEventListener('keyup', (e) => {
+  if (/^(Arrow|Home|End|Page)/.test(e.key)) alignWord();
+});
+input.addEventListener('click', alignWord);
+$('.skip').onclick = () => mode(true);
+$('#read').onclick = () => {
+  if (!mobileEdit) return;
+  clearTimeout(renderTimer);
+  mode(false);
+  refresh();
+  alignWord();
+};
+$('#edit').onclick = () => {
+  mode(true);
+  input.focus();
+};
+slider.oninput = () => {
+  wpmInput.value = slider.value;
+  wpmInput.dispatchEvent(new Event('change'));
+};
+document.addEventListener('click', (e) => {
+  if (!prefs.contains(e.target as Node)) prefs.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') prefs.open = false;
+});
+let zoom = 0;
+function scale(by: number) {
+  zoom = Math.max(-8, Math.min(20, zoom + by));
+  $('.stage').style.setProperty('--zoom', zoom + 'px');
+  spaceHints(marked);
 }
+$('#minus').onclick = () => scale(-2);
+$('#plus').onclick = () => scale(2);
+function updateStudio() {
+  $('#quickSamples').hidden = !!input.value.trim();
+  const n = countWords(tokens);
+  $('#chars').textContent = t('studio.chars', { n: input.value.length });
+  $('#sourceState').textContent = SAMPLES.some((s) => s.text === input.value)
+    ? t('studio.sample')
+    : input.value
+      ? t('studio.device')
+      : '';
 
+  $('#elapsed').textContent = formatDuration(n, settings.wpm);
+  $('#words').textContent = t('stats.words', { n });
+  slider.value = String(settings.wpm);
+  slider.style.setProperty('--percent', (settings.wpm - 60) / 2 + '%');
+  const terms = $('#terms');
+  terms.replaceChildren();
+  const picks = new Map<string, number>();
+  for (const pass of [0, 1])
+    for (let i = 0; i < tokens.length && picks.size < 6; i++) {
+      const w = tokens[i];
+      if (w.kind !== 'word' || picks.has(w.key)) continue;
+      if (pass === 0 ? !!(w.term || w.pair) : w.primary > 0 && w.syllables > 1) picks.set(w.key, i);
+    }
+  for (const i of picks.values()) {
+    const w = tokens[i];
+    if (w.kind !== 'word') continue;
+    const b = document.createElement('button');
+    b.textContent = w.text;
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      mode(false);
+      const el = marked.querySelector<HTMLElement>('[data-i="' + i + '"]');
+      if (el) {
+        el.scrollIntoView({ block: 'center' });
+        el.click();
+      }
+    };
+    terms.append(b);
+  }
+  $('.study').hidden = !picks.size;
+}
 // ---------- actions ----------
 
 let prompter: Prompter | null = null;
 function startPrompter(): void {
   if (!input.value.trim()) {
+    mode(true);
     input.focus();
+    stats.classList.remove('sr-only');
     stats.textContent = t('stats.pasteFirst');
     return;
   }
   card.hide();
+  mode(false);
   clearTimeout(renderTimer);
   refresh();
   flushSave();
@@ -207,8 +385,16 @@ function startPrompter(): void {
     tokens,
     settings,
     mine: mineSet(),
-    onSettings: (s) => { settings = s; store.saveSettings(s); wpmInput.value = String(s.wpm); },
-    onClose: () => { prompter = null; refresh(); xcard.sessionEnded(performance.now() - openedAt); },
+    onSettings: (s) => {
+      settings = s;
+      store.saveSettings(s);
+      wpmInput.value = String(s.wpm);
+    },
+    onClose: () => {
+      prompter = null;
+      refresh();
+      xcard.sessionEnded(performance.now() - openedAt);
+    },
   });
   prompter.open();
   track('prompter_start', { words: countWords(tokens) });
@@ -218,6 +404,7 @@ function loadSample(id?: string): void {
   const at = SAMPLES.findIndex((s) => s.text === input.value);
   const sample = SAMPLES.find((s) => s.id === id) ?? SAMPLES[(at + 1) % SAMPLES.length];
   if (input.value.trim() && at < 0) doc = { id: newId(), title: '', text: '', updated: Date.now() };
+  marked.scrollTop = 0;
   input.value = sample.text;
   doc = { ...doc, text: sample.text, title: t('doc.sample', { title: sample.title }), updated: Date.now() };
   store.saveCurrent(doc);
@@ -236,9 +423,13 @@ document.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
   switch (el?.dataset.action) {
     case 'sample':
+      flushSave();
       loadSample(el.dataset.sample);
+      mode(false);
       break;
     case 'new':
+      flushSave();
+      mode(true);
       doc = { id: newId(), title: '', text: '', updated: Date.now() };
       input.value = '';
       store.saveCurrent(doc);
@@ -249,7 +440,7 @@ document.addEventListener('click', (e) => {
       recent.toggle();
       break;
     case 'reading-view':
-      setReadingView(!settings.readingView);
+      $('#focusmode').click();
       break;
     case 'start':
       startPrompter();
@@ -259,8 +450,17 @@ document.addEventListener('click', (e) => {
       pro.open();
       break;
     case 'export-pdf':
-      if (!input.value.trim()) { stats.textContent = t('stats.pasteFirst'); break; }
-      if (!isPro) { pro.open(t('pro.reasonPdf')); break; }
+      if (!input.value.trim()) {
+        mode(true);
+        input.focus();
+        stats.classList.remove('sr-only');
+        stats.textContent = t('stats.pasteFirst');
+        break;
+      }
+      if (!isPro) {
+        pro.open(t('pro.reasonPdf'));
+        break;
+      }
       clearTimeout(renderTimer);
       refresh();
       printMarked(tokens, titleOf(input.value));
@@ -268,13 +468,19 @@ document.addEventListener('click', (e) => {
       break;
     case 'practice-pitfalls': {
       const list = store.pitfalls();
-      if (!list.length) { nudgePitfalls(); break; }
+      if (!list.length) {
+        nudgePitfalls();
+        break;
+      }
       // Each word three times, then a sentence with it when the word has one.
-      const text = list.map((p) => {
-        const term = TERMS.find((x) => x.word.toLowerCase() === p.key || x.match?.includes(p.key));
-        const line = `${p.text}. ${p.text}. ${p.text}.`;
-        return term && EXAMPLES[term.word] ? `${line}\n${EXAMPLES[term.word]}` : line;
-      }).join('\n\n');
+      const text = list
+        .map((p) => {
+          const term = TERMS.find((x) => x.word.toLowerCase() === p.key || x.match?.includes(p.key));
+          const line = `${p.text}. ${p.text}. ${p.text}.`;
+          return term && EXAMPLES[term.word] ? `${line}\n${EXAMPLES[term.word]}` : line;
+        })
+        .join('\n\n');
+      flushSave();
       doc = { id: newId(), title: t('doc.drill'), text, updated: Date.now() };
       input.value = text;
       store.saveCurrent(doc);
@@ -284,13 +490,27 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'export-drill':
-      if (!isPro) { pro.open(t('pro.reasonDrill')); break; }
-      if (!store.pitfalls().length) { nudgePitfalls(); break; }
-      printDrill(store.pitfalls().map((p) => analyze(p.text, dict).find((t): t is WordInfo => t.kind === 'word')!).filter(Boolean));
+      if (!isPro) {
+        pro.open(t('pro.reasonDrill'));
+        break;
+      }
+      if (!store.pitfalls().length) {
+        nudgePitfalls();
+        break;
+      }
+      printDrill(
+        store
+          .pitfalls()
+          .map((p) => analyze(p.text, dict).find((t): t is WordInfo => t.kind === 'word')!)
+          .filter(Boolean),
+      );
       track('export_drill');
       break;
     case 'open-custom':
-      if (!isPro) { pro.open(t('pro.reasonWords')); break; }
+      if (!isPro) {
+        pro.open(t('pro.reasonWords'));
+        break;
+      }
       custom.open();
       break;
   }
@@ -298,7 +518,10 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (prompter) return;
-  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); startPrompter(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    startPrompter();
+  }
 });
 
 let resizeTimer = 0;
@@ -344,7 +567,7 @@ function practiceFromUrl(): void {
 async function boot(): Promise<void> {
   practiceFromUrl();
   input.value = doc.text;
-  applyReadingView();
+  mode(!input.value.trim());
   await checkPro();
   setupMoney(isPro);
   refresh();

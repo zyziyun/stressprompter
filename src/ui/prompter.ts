@@ -107,7 +107,10 @@ export class Prompter {
     document.addEventListener('keydown', this.keyHandler);
     this.scroller.addEventListener('wheel', this.onManualScroll, { passive: true });
     this.scroller.addEventListener('touchmove', this.onManualScroll, { passive: true });
-    this.root.requestFullscreen?.().catch(() => undefined);
+    // Escape can close the prompter before the browser finishes entering fullscreen.
+    this.root.requestFullscreen?.().then(() => {
+      if (this.root.hidden && document.fullscreenElement === this.root) return document.exitFullscreen();
+    }).catch(() => undefined);
     (this.root.querySelector('.p-play') as HTMLButtonElement).focus();
     this.wake();
     this.loop(performance.now());

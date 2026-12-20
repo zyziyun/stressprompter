@@ -41,94 +41,55 @@
 </head>
 <body>
   <a class="skip" href="#script-input">{{nav.skip}}</a>
-  <header class="top">
-    <a class="brand" href="{{@/}}" aria-label="{{nav.home}}">
-      <img src="/favicon.svg" alt="" width="28" height="28" />
-      <span>Stress<b>Prompter</b></span>
-    </a>
-    <nav class="top-nav" aria-label="{{nav.main}}">
-      <a href="{{@/words/}}">{{nav.words}}</a>
-      <a href="#how">{{nav.how}}</a>
-      <button type="button" class="link-btn" data-action="open-pro">{{nav.pro}}</button>
-      {{LANG_SWITCH}}
-      <a class="support-btn" id="support-link" href="%REPO%" target="_blank" rel="noopener">{{nav.star}}</a>
-    </nav>
-  </header>
 
-  <main id="app">
-    <section class="hero">
-      <div class="hero-text">
-        <h1>{{hero.title}}</h1>
-        <p class="lede">{{hero.lede}}</p>
-        <section class="actions" aria-label="{{actions.label}}">
-          <div class="action-row">
-            <button type="button" class="primary" data-action="start" id="start-btn">{{actions.start}}</button>
-            <label class="wpm-field"><span class="wpm-label">{{actions.pace}}</span>
-              <input type="number" id="target-wpm" min="60" max="260" step="5" value="140" inputmode="numeric" /> {{actions.wpm}}
-            </label>
-            <button type="button" class="ghost" data-action="export-pdf">{{actions.pdf}} <span class="pro-tag">Pro</span></button>
-          </div>
-          <p class="keys">{{actions.keys}}</p>
-        </section>
-      </div>
-      <figure class="preview" aria-label="{{preview.label}}">
-        <p class="preview-text">To<span class="sy p">day</span> I want to show you how we de<span class="sy p">ploy</span> our <span class="w hinted">Kuber<span class="sy p">net</span>es<span class="hint" aria-hidden="true">koo-ber-NET-eez</span></span> cluster be<span class="sy p">hind</span> <span class="w hinted">Nginx<span class="hint" aria-hidden="true">en-jin-EKS</span></span>.</p>
-        <figcaption>{{preview.caption}}</figcaption>
-      </figure>
-    </section>
+<header class="mast">
+ <a class="signature" href="{{@/}}"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg></i>StressPrompter</a>
+ <nav aria-label="{{nav.main}}">{{LANG_SWITCH}}<a title="{{nav.words}}" href="{{@/words/}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 4 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> {{nav.words}}</a><div class="menu-wrap"><button title="{{ws.recent}}" data-action="toggle-recent" aria-expanded="false" aria-controls="recent-menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 119 10 9 9 0 01-7-3M3 5v6h5M12 7v5l3 2"/></svg> {{ws.recent}}</button><div class="menu" id="recent-menu" hidden></div></div><button title="{{ws.new}}" class="create" aria-label="{{ws.new}}" data-action="new"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> {{ws.new}}</button></nav>
+</header>
+<main id="app">
 
-    <section class="workspace" aria-label="{{ws.label}}">
-      <div class="pane pane-edit">
-        <div class="pane-head">
-          <label for="script-input" class="pane-title">{{ws.script}}</label>
-          <div class="pane-tools">
-            <button type="button" class="ghost" data-action="sample">{{ws.sample}}</button>
-            <div class="menu-wrap">
-              <button type="button" class="ghost" data-action="toggle-recent" aria-expanded="false" aria-controls="recent-menu">{{ws.recent}}</button>
-              <div class="menu" id="recent-menu" hidden></div>
-            </div>
-            <button type="button" class="ghost" data-action="new">{{ws.new}}</button>
-          </div>
-        </div>
-        <textarea id="script-input" spellcheck="true" placeholder="{{ws.placeholder}}"></textarea>
-        <p class="stats" id="stats" aria-live="polite"></p>
-      </div>
+<section class="workspace" aria-label="{{ws.label}}">
+ <div class="deck">
+ <div class="welcome"><h1>{{hero.title}}</h1><button id="dismiss" aria-label="{{card.close}}">×</button></div>
 
-      <div class="pane pane-marked">
-        <div class="pane-head">
-          <h2 class="pane-title">{{ws.marked}}</h2>
-          <div class="pane-tools">
-            <label class="toggle" title="{{ws.everyTitle}}"><input type="checkbox" id="opt-all" /> {{ws.every}}</label>
+  <div class="switch"><button id="read" aria-controls="marked" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12M9 12a3 3 0 106 0 3 3 0 10-6 0"/></svg> {{studio.review}}</button><button id="edit" aria-controls="script-input" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L16 4a2.8 2.8 0 014 4L8 20l-5 1zM14 6l4 4"/></svg> {{studio.edit}}</button></div>
+  <div class="right"><button id="focusmode" aria-controls="script-input" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></svg><span>{{ws.hide}}</span></button><button class="pdf" data-action="export-pdf">{{actions.pdf}} <span class="pro-tag">Pro</span></button><button title="{{ws.sample}}" aria-label="{{ws.sample}}" data-action="sample"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 0116-4l2 3m0-6v6h-6m6 5a9 9 0 01-16 4l-2-3m0 6v-6h6"/></svg> {{ws.sample}}</button><details id="prefs"><summary aria-label="{{studio.options}}" title="{{studio.options}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0"/></svg> {{studio.options}}</summary><div class="pop">            <label class="toggle" title="{{ws.everyTitle}}"><input type="checkbox" id="opt-all" /> {{ws.every}}</label>
             <label class="toggle"><input type="checkbox" id="opt-dots" /> {{ws.dots}}</label>
             <label class="toggle hover-only"><input type="checkbox" id="opt-ipa" checked /> {{ws.ipa}}</label>
             <label class="toggle"><input type="checkbox" id="opt-say" checked /> {{ws.hints}}</label>
-            <button type="button" class="ghost view-btn" data-action="reading-view" aria-pressed="false">{{ws.hide}}</button>
-          </div>
-        </div>
-        <div id="marked" class="marked" tabindex="0" aria-label="{{ws.markedLabel}}">
-          <div class="empty" id="empty-state">
+<button class="pdf-menu" data-action="export-pdf">{{actions.pdf}} · Pro</button><a href="{{@/words/}}">{{nav.words}}</a><button id="showIntro">{{studio.intro}}</button><button data-action="open-pro">{{nav.pro}}</button></div></details></div>
+ </div>
+ <div class="panels">
+  <section class="source" aria-label="原稿{{studio.edit}}区">
+  <div class="sheethead"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16L16 4a2.8 2.8 0 014 4L8 20l-5 1zM14 6l4 4"/></svg>{{ws.script}}</span><button id="selectAll">{{studio.all}}</button></div>
+  <textarea id="script-input" aria-label="{{ws.script}}" placeholder="{{ws.placeholder}}" spellcheck="true"></textarea><div class="sheetfoot"><span id="sourceState">{{studio.sample}}</span><span id="chars"></span></div>
+  </section>
+  <div class="stage">
+  <div class="guide"><span class="signal"><i></i> <span id="phase">{{studio.marked}}</span></span><span id="size"><button aria-label="{{p.smaller}}" id="minus">A−</button><button aria-label="{{p.bigger}}" id="plus">A+</button></span></div>
+
+  <div id="marked" class="marked" tabindex="0" aria-label="{{ws.markedLabel}}">          <div class="empty" id="empty-state">
             <p class="empty-title">{{ws.emptyTitle}}</p>
             <p>{{ws.emptyText}}</p>
             <p class="samples"><button type="button" class="ghost" data-action="sample" data-sample="demo">{{sample.demo}}</button> <button type="button" class="ghost" data-action="sample" data-sample="talk">{{sample.talk}}</button> <button type="button" class="ghost" data-action="sample" data-sample="update">{{sample.update}}</button> <button type="button" class="ghost" data-action="sample" data-sample="interview">{{sample.interview}}</button></p>
             <p class="legend-example"><span class="w"><span class="sy">de</span><span class="sy p">vel</span><span class="sy">op</span></span> <span class="w"><span class="sy p">da</span><span class="sy">ta</span></span> <span class="w term hinted"><span class="sy">Nginx</span><span class="hint" aria-hidden="true">en-jin-EKS</span></span></p>
           </div>
         </div>
-        <ul class="legend" aria-label="{{legend.label}}">
-          <li><span class="key key-p">vel</span> {{legend.stress}}</li>
-          <li><span class="key key-say">en-jin-EKS</span> {{legend.say}}</li>
-          <li><span class="key key-flag">{{legend.wordKey}}</span> {{legend.flag}}</li>
-          <li><span class="key key-pair">N/V</span> {{legend.pair}}</li>
-          <li><span class="key key-guess">{{legend.wordKey}}</span> {{legend.guess}}</li>
-          <li><span class="key key-unv">{{legend.nameKey}}</span> {{legend.unv}}</li>
-        </ul>
-        <div class="loading" id="dict-status" role="status">{{dict.loading}}</div>
-      </div>
-    </section>
 
-
+  <div class="floor"><span class="keys2"><span><i></i>{{studio.stress}}</span><span><i></i>{{ws.hints}}</span></span><span id="tap">{{studio.tap}}</span></div>
+  <div class="loading" id="dict-status" role="status">{{dict.loading}}</div>
+ </div>
+ </div><div class="transport">
+  <div class="duration"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 100 16 8 8 0 100-16M12 7v5l3 2"/></svg> <b id="elapsed">0:00</b><span id="words"></span></div>
+  <div class="speed"><span>{{studio.pace}}</span><input id="tempo" type="range" min="60" max="260" step="5" value="140" aria-label="{{actions.pace}}"><input type="number" min="60" max="260" id="target-wpm" value="140" aria-label="{{actions.pace}}"> WPM</div>
+  <button class="go" data-action="start" id="start-btn"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3Q4 1 6 2L18 9Q20 10 18 11L6 18Q4 19 4 17Z" fill="currentColor"/></svg>{{actions.start}}</button>
+ </div>
+ <p id="stats" class="sr-only" aria-live="polite"></p>
+</section>
+<div id="quickSamples"></div><div class="study"><div class="study-title"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg> {{studio.practice}}</div><div id="terms"></div></div>
+<details class="extra" open><summary>{{pit.title}} <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
     <section class="pitfalls" aria-labelledby="pitfalls-title">
       <div class="pane-head">
-        <h2 id="pitfalls-title" class="pane-title">{{pit.title}}</h2>
+        <h2 id="pitfalls-title" hidden class="pane-title">{{pit.title}}</h2>
         <div class="pane-tools">
           <button type="button" class="ghost" data-action="practice-pitfalls">{{pit.practice}}</button>
           <button type="button" class="ghost" data-action="export-drill">{{pit.drill}} <span class="pro-tag">Pro</span></button>
@@ -139,7 +100,15 @@
       <p class="muted" id="pitfall-empty">{{pit.empty}}</p>
     </section>
 
-    <aside id="ad-slot" class="ad-slot" hidden aria-label="{{ad.label}}"></aside>
+    </details><details class="extra"><summary>{{nav.how}} <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary><ul class="legend" aria-label="{{legend.label}}">
+          <li><span class="key key-p">vel</span> {{legend.stress}}</li>
+          <li><span class="key key-say">en-jin-EKS</span> {{legend.say}}</li>
+          <li><span class="key key-flag">{{legend.wordKey}}</span> {{legend.flag}}</li>
+          <li><span class="key key-pair">N/V</span> {{legend.pair}}</li>
+          <li><span class="key key-guess">{{legend.wordKey}}</span> {{legend.guess}}</li>
+          <li><span class="key key-unv">{{legend.nameKey}}</span> {{legend.unv}}</li>
+        </ul>
+<aside id="ad-slot" class="ad-slot" hidden aria-label="{{ad.label}}"></aside>
 
     <section id="how" class="how">
       <h2>{{how.title}}</h2>
@@ -179,11 +148,11 @@
         <p>{{faq.proA}}</p>
       </details>
     </section>
-  </main>
+  </details></main>
 
   <footer class="foot">
     <p>{{foot.cmu}}</p>
-    <p><a href="{{@/privacy}}">{{foot.privacy}}</a> · <a href="{{@/licenses}}">{{foot.licenses}}</a> · <a href="%REPO%" rel="noopener">{{foot.source}}</a></p>
+    <p><a href="{{@/privacy}}">{{foot.privacy}}</a> · <a href="{{@/licenses}}">{{foot.licenses}}</a> · <a href="%REPO%" id="support-link" rel="noopener">{{foot.source}}</a></p>
     <p class="langs">{{LANG_LINKS}}</p>
   </footer>
 
