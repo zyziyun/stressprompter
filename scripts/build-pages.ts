@@ -90,6 +90,7 @@ ${o.noindex?'':'<script type="application/ld+json">'+trail+'</script>'}
 <header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
 <main>${o.body}${o.noindex?'':`<nav class="related-reading" aria-label="${t('guide.label')}">${related}</nav>${placement(o.enPath,locale,t('ad.label'))}`}</main>
 <footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
+<script src="/metrics.js" defer></script>
 </body></html>`;
   }
 
@@ -221,3 +222,11 @@ if(publisher){
   }
 }
 writeFileSync('dist/llms.txt',['# StressPrompter','', '> English script rehearsal with word stress, technical pronunciations and an offline dictionary.','',...LOCALES.flatMap(l=>['## '+LOCALE_TAGS[l], ...['/', '/words/','/words/topic/ai/',...paths].map((p,i)=>'- ['+['StressPrompter',makeT(l)('nav.words'),copy[l][18],copy[l][1],copy[l][9]][i]+']('+SITE+localePath(l,p)+')'),''])].join('\n'));
+
+const parts = LOCALES.map(locale=>{
+ const name='sitemap-'+locale+'.xml';
+ const entries=pages.filter(({path})=>(/^\/(zh|fr|es)\//.exec(path)?.[1]||'en')===locale);
+ writeFileSync('dist/'+name,'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.map(p=>'<url><loc>'+SITE+p.path+'</loc></url>').join('\n')+'</urlset>');
+ return '<sitemap><loc>'+SITE+'/'+name+'</loc></sitemap>';
+});
+writeFileSync('dist/sitemap-index.xml','<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+parts.join('\n')+'</sitemapindex>');

@@ -9,3 +9,4 @@ playwright-report
 .DS_Store
 dist-extension
 stressprompter-extension.zip
+metrics.local.html

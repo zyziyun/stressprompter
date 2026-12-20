@@ -16,7 +16,7 @@ export const config = {
   licensePublicKey: 'Lb1fjByNfc9SynaOSWrYlaeKGIW7LS9SrxayjdIWwJs',
 
   // Google AdSense. Both must be set for the ad slot to render.
-  adsenseClient: '', // 'ca-pub-0000000000000000'
+  adsenseClient: 'ca-pub-2656805989259054', // 'ca-pub-0000000000000000'
   adsenseSlot: '',
 
   // Vercel Web Analytics. Turn on in the Vercel dashboard first, then set true.

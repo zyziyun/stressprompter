@@ -156,6 +156,7 @@ input.addEventListener('beforeinput', (e) => {
     input.selectionEnd === input.value.length;
 });
 input.addEventListener('input', () => {
+  if(input.value.trim())track('input');
   // A new pasted script should be ready to read from the beginning. Leave partial edits untouched.
   if (replacingScript) {
     input.setSelectionRange(0, 0);
@@ -326,6 +327,7 @@ $('#plus').onclick = () => scale(2);
 function updateStudio() {
   $('#quickSamples').hidden = !!input.value.trim();
   const n = countWords(tokens);
+  if(n && !stage.hidden && dictReady)track('preview');
   $('#chars').textContent = t('studio.chars', { n: input.value.length });
   $('#sourceState').textContent = SAMPLES.some((s) => s.text === input.value)
     ? t('studio.sample')

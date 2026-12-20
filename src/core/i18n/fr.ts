@@ -287,7 +287,7 @@ export const fr: Messages = {
   'guide.pace': 'Lire dans une autre langue',
   'guide.ai': 'Prononcer les noms des outils IA',
   'guide.words': 'Vocabulaire IA',
-  'priv.pf': 'Nous utilisons des statistiques agrégées. Les guides et index gratuits peuvent afficher des partenariats signalés ou des annonces Google AdSense. Google peut utiliser des cookies. Aucune publicité dans le prompteur ou l’éditeur.',
+  'priv.pf': 'Nous utilisons des statistiques agrégées. Les guides et index gratuits peuvent afficher des partenariats signalés ou des annonces Google AdSense. Google peut utiliser des cookies. Aucune publicité dans le prompteur ou l’éditeur. Les compteurs quotidiens regroupent actions et vues par canal, page, langue et appareil, sans texte ni identifiant. Le réglage Do Not Track est respecté.',
   'priv.h2g': 'Contact',
   'priv.h2h': 'Extension Chrome',
   'priv.ph': 'L\'extension Chrome de StressPrompter lit le texte que vous sélectionnez uniquement quand vous cliquez sur son icône, utilisez son menu contextuel ou son raccourci clavier, et seulement dans l\'onglet ouvert. Elle marque le texte dans l\'extension avec le même dictionnaire hors ligne. Vos mots pièges et vos réglages de l\'extension restent dans le stockage d\'extension du navigateur, sur cet appareil. L\'extension n\'envoie rien à aucun serveur, n\'a pas de statistiques et n\'affiche pas de publicité.',

@@ -1,5 +1,6 @@
 // Full-screen prompter: fixed-pace scroll by default, voice follow as a beta.
 
+import { track } from './analytics.ts';
 import type { Token, WordInfo } from '../core/lib/stress.ts';
 import { Follower, PaceMeter } from '../core/lib/follow.ts';
 import { spaceHints } from './hints.ts';
@@ -41,6 +42,10 @@ export class Prompter {
   private text!: HTMLDivElement;
   private words: HTMLElement[] = [];
   private playing = false;
+  private countedPlay = false;
+  private countedVoice = false;
+  private activeTime = 0;
+  private effective = false;
   private virtualIndex = 0; // fixed mode: fractional word index
   private lastFrame = 0;
   private raf = 0;
@@ -239,6 +244,8 @@ export class Prompter {
   play(): void {
     if (this.playing) return;
     this.playing = true;
+    if(!this.countedPlay){track('play');this.countedPlay=true;}
+    if(this.s.mode==='voice'&&!this.countedVoice){track('voice');this.countedVoice=true;}
     this.lastFrame = performance.now();
     const btn = this.root.querySelector<HTMLButtonElement>('.p-play')!;
     btn.textContent = t('p.pause');
@@ -302,6 +309,10 @@ export class Prompter {
     if (!this.words.length) return;
     const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
+    if(this.playing&&!document.hidden&&!this.effective){
+      this.activeTime+=dt;
+      if(this.activeTime>=10){this.effective=true;track('effective');}
+    }
     let target: number;
     if (this.s.mode === 'voice') {
       target = this.follower?.position ?? 0;

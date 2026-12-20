@@ -287,7 +287,7 @@ export const es: Messages = {
   'guide.pace': 'Leer en otro idioma',
   'guide.ai': 'Pronunciar herramientas de IA',
   'guide.words': 'Vocabulario de IA',
-  'priv.pf': 'Usamos estadísticas agregadas. Las guías e índices gratuitos pueden mostrar patrocinios identificados o anuncios de Google AdSense. Google puede usar cookies. No hay publicidad en el editor ni en el teleprompter.',
+  'priv.pf': 'Usamos estadísticas agregadas. Las guías e índices gratuitos pueden mostrar patrocinios identificados o anuncios de Google AdSense. Google puede usar cookies. No hay publicidad en el editor ni en el teleprompter. Los recuentos diarios agrupan acciones y vistas por canal, página, idioma y dispositivo, sin guiones ni identificadores. Se respeta Do Not Track.',
   'priv.h2g': 'Contacto',
   'priv.h2h': 'Extensión de Chrome',
   'priv.ph': 'La extensión de Chrome de StressPrompter lee el texto que seleccionas solo cuando haces clic en su icono, usas su menú contextual o pulsas su atajo, y solo en la pestaña abierta. Marca el texto dentro de la extensión con el mismo diccionario sin conexión. Tus palabras difíciles y los ajustes de la extensión se guardan en el almacenamiento de extensiones del navegador, en este dispositivo. La extensión no envía nada a ningún servidor, no tiene analítica y no muestra anuncios.',

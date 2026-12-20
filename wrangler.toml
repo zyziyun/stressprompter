@@ -1,0 +1,8 @@
+name = "stressprompter"
+compatibility_date = "2026-12-08"
+pages_build_output_dir = "./dist"
+
+[[d1_databases]]
+binding = "METRICS"
+database_name = "stressprompter-metrics"
+database_id = "b1a9a462-0c5d-4e45-8e27-d65c841331b3"

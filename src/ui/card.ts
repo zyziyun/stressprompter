@@ -22,6 +22,7 @@ export function setupCard(ctx: AppContext, card: HTMLElement) {
   function show(index: number, anchor: HTMLElement): void {
     const t = ctx.tokens()[index];
     if (!t || t.kind !== 'word') return;
+    track('word_card');
     openIndex = index;
     const mine = ctx.mineSet().has(t.key);
     const syl = t.chunks.length > 1
@@ -127,6 +128,7 @@ export function setupCard(ctx: AppContext, card: HTMLElement) {
     } else if (action === 'pit') {
       const list = store.pitfalls();
       const has = list.some((p) => p.key === t.key);
+      if(!has)track('pitfall');
       store.savePitfalls(has ? list.filter((p) => p.key !== t.key) : [...list, { key: t.key, text: t.text }]);
       ctx.renderPitfalls();
       reshow(openIndex);

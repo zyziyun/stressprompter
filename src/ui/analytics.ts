@@ -1,5 +1,4 @@
-// One analytics hook for the whole app. It does nothing unless the owner
-// turns on Vercel Web Analytics in src/config.ts. No cookies, no script text.
+// First-party counters receive only event names. Optional Vercel integration is disabled.
 import { config } from '../core/config.ts';
 
 type VA = (event: 'event', data: { name: string; data?: Record<string, string | number> }) => void;
@@ -18,6 +17,7 @@ function load(): void {
 load();
 
 export function track(name: string, data?: Record<string, string | number>): void {
+  if(typeof window!=='undefined') (window as Window & {spCount?:(name:string,once:boolean)=>void}).spCount?.(name,['input','preview','word_card'].includes(name));
   if (!config.vercelAnalytics) return;
   (window as unknown as { va?: VA }).va?.('event', { name, data });
 }

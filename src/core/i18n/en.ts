@@ -288,7 +288,7 @@ export const en = {
   'guide.pace': 'Reading in a second language',
   'guide.ai': 'Pronouncing AI tools',
   'guide.words': 'AI vocabulary',
-  'priv.pf': 'We use aggregate site analytics. Free guides and vocabulary indexes can display clearly labeled sponsors or Google AdSense ads. Google may use cookies. The prompter and script editor contain no ad placements.',
+  'priv.pf': 'We use aggregate site analytics. Free guides and vocabulary indexes can display clearly labeled sponsors or Google AdSense ads. Google may use cookies. The prompter and script editor contain no ad placements. Daily counters group visible placements and actions by page type, channel, language and device class. They exclude scripts and identifiers. Enable Do Not Track to opt out.',
   'priv.h2g': 'Contact',
   'priv.h2h': 'Chrome extension',
   'priv.ph': 'The StressPrompter Chrome extension reads the text you select only when you click its icon, use its right-click menu or press its shortcut, and only in the tab you are on. It marks the text inside the extension with the same offline dictionary. Your pitfall words and settings for the extension are kept in the browser\'s extension storage on this device. The extension sends nothing to any server, has no analytics and shows no ads.',
