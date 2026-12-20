@@ -73,6 +73,7 @@ for (const locale of LOCALES) {
 
   function layout(o: { title: string; desc: string; enPath: string; body: string; jsonld?: object; noindex?: boolean }): string {
     const path = L(o.enPath);
+    const ad = placement(o.enPath, locale, t('ad.label'));
     const crumbs = [ {name:'StressPrompter',item:SITE+L('/')},
       ...(o.enPath.startsWith('/words/') && o.enPath!=='/words/' ? [{name:t('nav.words'),item:SITE+L('/words/')}] : []),
       {name:o.title.split(' | ')[0],item:SITE+path} ];
@@ -82,6 +83,7 @@ for (const locale of LOCALES) {
 
     return `<!doctype html>
 <html lang="${LOCALE_TAGS[locale]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${ad && publisher ? `<meta name="google-adsense-account" content="${publisher}">` : ''}
 <title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">
 ${o.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${path}">\n${hreflangTags(SITE, o.enPath)}`}
 ${bootScript(locale, false)}
@@ -93,7 +95,7 @@ ${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</sc
 ${o.noindex?'':'<script type="application/ld+json">'+trail+'</script>'}
 <style>${css}</style></head><body>
 <header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
-<main>${o.body}${o.noindex?'':`<nav class="related-reading" aria-label="${t('guide.label')}">${related}</nav>${placement(o.enPath,locale,t('ad.label'))}`}</main>
+<main>${o.body}${o.noindex?'':`<nav class="related-reading" aria-label="${t('guide.label')}">${related}</nav>${ad}`}</main>
 <footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
 ${o.body.includes('data-listen')?'<script src="/listen.js" defer></script>':''}
 <script src="/metrics.js" defer></script>
