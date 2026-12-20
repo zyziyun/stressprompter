@@ -4,7 +4,7 @@ const valid=[
  'zh en es fr de it pt ja ko other',
  'home guide word library ai ios',
  'direct search ai social referral app',
- 'page_view editor_view input sample preview word_card pitfall prompter_start play voice effective pro_open pro_unlock export_pdf export_drill record_start record_save record_error placement_view sponsor_view sponsor_click ad_filled practice'
+ 'page_view editor_view input sample preview listen word_card pitfall prompter_start play voice effective pro_open pro_unlock export_pdf export_drill record_start record_save record_error placement_view sponsor_view sponsor_click ad_filled practice'
 ].map(list=>new Set(list.split(' ')))
 export async function onRequest({request,env}){
   const origin=request.headers.get('Origin')

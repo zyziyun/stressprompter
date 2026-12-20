@@ -2,6 +2,7 @@ import './styles.css';
 import './studio.css';
 import { config } from './core/config.ts';
 import { DICT_FILE } from './core/data/dict-file.ts';
+import { drills } from './core/data/rehearsal.ts';
 import { SAMPLES } from './core/data/sample.ts';
 import { EXAMPLES } from './core/data/examples.ts';
 import { TERMS, slugOf } from './core/data/terms.ts';
@@ -561,7 +562,17 @@ async function loadDictionary(): Promise<void> {
 
 /** Word pages link to /?practice=<slug>: open that term's example sentence as a new script. */
 function practiceFromUrl(): void {
-  const slug = new URLSearchParams(location.search).get('practice');
+  const params = new URLSearchParams(location.search);
+  const lesson = drills.find(d => d.id === params.get('lesson'));
+  if (lesson) {
+    history.replaceState(null, '', location.pathname);
+    store.upsertRecent(doc, recentLimit());
+    doc = { id: newId(), title: titleOf(lesson.text), text: lesson.text, updated: Date.now() };
+    store.saveCurrent(doc);
+    track('practice');
+    return;
+  }
+  const slug = params.get('practice');
   if (!slug) return;
   const term = TERMS.find((t) => slugOf(t.word) === slug);
   history.replaceState(null, '', location.pathname);
@@ -573,10 +584,13 @@ function practiceFromUrl(): void {
 }
 
 async function boot(): Promise<void> {
+  await checkPro();
   practiceFromUrl();
   input.value = doc.text;
+  document.querySelector('[data-listen]')?.addEventListener('click', () => {
+    input.dataset.cue = drills.find(d => d.text === input.value.trim())?.cue ?? '';
+  }, true);
   mode(!input.value.trim());
-  await checkPro();
   setupMoney(isPro);
   refresh();
   renderPitfalls();

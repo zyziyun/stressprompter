@@ -14,7 +14,7 @@
  }catch{}
  const sent=new Set()
  function send(event,once=false){
-   if(!['page_view','editor_view','input','preview','sample','word_card','pitfall','prompter_start','play','voice','effective','pro_open','pro_unlock','export_pdf','export_drill','practice','placement_view','sponsor_view','sponsor_click','ad_filled'].includes(event))return
+   if(!['page_view','editor_view','input','preview','listen','sample','word_card','pitfall','prompter_start','play','voice','effective','pro_open','pro_unlock','export_pdf','export_drill','practice','placement_view','sponsor_view','sponsor_click','ad_filled'].includes(event))return
    if(once&&sent.has(event))return
    sent.add(event)
    fetch(host+'/api/count',{method:'POST',body:[device,locale,surface,source,event].join('|'),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{})

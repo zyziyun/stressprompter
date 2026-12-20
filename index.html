@@ -67,7 +67,7 @@
   <textarea id="script-input" aria-label="{{ws.script}}" placeholder="{{ws.placeholder}}" spellcheck="true"></textarea><div class="sheetfoot"><span id="sourceState">{{studio.sample}}</span><span id="chars"></span></div>
   </section>
   <div class="stage">
-  <div class="guide"><span class="signal"><i></i> <span id="phase">{{studio.marked}}</span></span><span id="size"><button aria-label="{{p.smaller}}" id="minus">A−</button><button aria-label="{{p.bigger}}" id="plus">A+</button></span></div>
+  <div class="guide"><span class="signal"><i></i> <span id="phase">{{studio.marked}}</span></span><button type="button" data-listen>▶ {{studio.listen}}</button><span id="size"><button aria-label="{{p.smaller}}" id="minus">A−</button><button aria-label="{{p.bigger}}" id="plus">A+</button></span></div>
 
   <div id="marked" class="marked" tabindex="0" aria-label="{{ws.markedLabel}}">          <div class="empty" id="empty-state">
             <p class="empty-title">{{ws.emptyTitle}}</p>
@@ -153,6 +153,10 @@
   </details>
   <nav class="resources" aria-label="{{guide.label}}">
     <strong>{{guide.label}}</strong>
+    <a href="{{@/guides/job-interview/}}">{{guide.job}}</a>
+    <a href="{{@/guides/public-speaking/}}">{{guide.talk}}</a>
+    <a href="{{@/guides/video-voiceover/}}">{{guide.video}}</a>
+    <a href="{{@/guides/second-language-intonation/}}">{{guide.tone}}</a>
     <a href="{{@/guides/second-language-teleprompter/}}">{{guide.pace}}</a>
     <a href="{{@/guides/ai-pronunciation/}}">{{guide.ai}}</a>
     <a href="{{@/words/topic/ai/}}">{{guide.words}}</a>
@@ -170,6 +174,7 @@
   <div id="prompter" class="prompter" hidden></div>
   <div id="print-root" class="print-root" aria-hidden="true"></div>
   <script type="module" src="/src/main.ts"></script>
+<script src="/listen.js" defer></script>
 <script src="/metrics.js" defer></script>
 </body>
 </html>

@@ -1296,3 +1296,17 @@ main,
 }
 .resources {display:flex;align-items:center;gap:12px 24px;padding:22px 0;flex-wrap:wrap;font-size:15px}
 .resources a {color:#13654d;display:inline-flex;align-items:center;min-height:48px;text-underline-offset:4px}
+.stage .guide [data-listen] {
+  border:1px solid #73ebba55;
+  color:var(--mint);
+  background:#73ebba10;
+  border-radius:20px;
+  padding:6px 12px;
+  font-size:14px;
+  white-space:nowrap;
+}
+.stage .guide [data-listen]:hover { background:#73ebba25 }
+@media(max-width:440px){
+  .stage .guide [data-listen] { padding:4px 8px; font-size:13px }
+  .stage .guide .signal { letter-spacing:0; font-size:12px }
+}

@@ -14,7 +14,11 @@ import { light } from '../src/core/tokens.ts';
 import { noteFor } from '../src/core/i18n/notes.ts';
 import { renderTokens } from '../src/ui/render.ts';
 
-import {copy,guide,paths} from './guides.ts';
+import {copy,guide,paths as original} from './guides.ts';
+import {lessons,lesson} from './rehearsal.ts';
+import {drills} from '../src/core/data/rehearsal.ts';
+const paths=[...original,...drills.map(d=>'/guides/'+d.id+'/')];
+const guideTitle=(l:Locale,i:number)=>i<2?copy[l][i?9:1]:lessons[l][i-2][0];
 import {placement,publisher} from './placements.ts';
 const SITE = config.siteUrl;
 const dictFile = readdirSync('public/dict').find((f) => f.startsWith('cmu-'))!;
@@ -73,7 +77,7 @@ for (const locale of LOCALES) {
       {name:o.title.split(' | ')[0],item:SITE+path} ];
     const trail = JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',
       itemListElement:crumbs.map((x,i)=>({'@type':'ListItem',position:i+1,...x}))});
-    const related = paths.map((p,i)=>p===o.enPath?'':'<a href="'+L(p)+'">'+esc(copy[locale][i?9:1])+'</a>').join('');
+    const related = paths.map((p,i)=>p===o.enPath?'':'<a href="'+L(p)+'">'+esc(guideTitle(locale,i))+'</a>').join('');
 
     return `<!doctype html>
 <html lang="${LOCALE_TAGS[locale]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,16 +94,17 @@ ${o.noindex?'':'<script type="application/ld+json">'+trail+'</script>'}
 <header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
 <main>${o.body}${o.noindex?'':`<nav class="related-reading" aria-label="${t('guide.label')}">${related}</nav>${placement(o.enPath,locale,t('ad.label'))}`}</main>
 <footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
+${o.body.includes('data-listen')?'<script src="/listen.js" defer></script>':''}
 <script src="/metrics.js" defer></script>
 </body></html>`;
   }
 
   for(const [i,enPath] of paths.entries()){
-    const title=copy[locale][i?9:1],desc=copy[locale][i?10:2];
-    write(L(enPath),layout({title:title+' | StressPrompter',desc,enPath,body:guide(locale,i,L),
+    const title=guideTitle(locale,i),desc=i<2?copy[locale][i?10:2]:lessons[locale][i-2][1];
+    write(L(enPath),layout({title:title+' | StressPrompter',desc,enPath,body:i<2?guide(locale,i,L):lesson(locale,i-2,L),
       jsonld:{'@context':'https://schema.org','@type':'Article',headline:title,description:desc,
         author:{'@type':'Organization',name:'StressPrompter',url:SITE+'/'},url:SITE+L(enPath),inLanguage:LOCALE_TAGS[locale],image:SITE+'/og.png'}}));
-    pages.push({path:L(enPath),lastmod:changed('scripts/guides.ts')});
+    pages.push({path:L(enPath),lastmod:i<2?changed('scripts/guides.ts'):changed('scripts/rehearsal.ts','src/core/data/rehearsal.ts')});
   }
   // ---- one page per term ----
   for (const term of TERMS as Extra[]) {
@@ -221,7 +226,7 @@ if(publisher){
     writeFileSync(file,readFileSync(file,'utf8').replace('</head>','<meta name="google-adsense-account" content="'+publisher+'"></head>'));
   }
 }
-writeFileSync('dist/llms.txt',['# StressPrompter','', '> English script rehearsal with word stress, technical pronunciations and an offline dictionary.','',...LOCALES.flatMap(l=>['## '+LOCALE_TAGS[l], ...['/', '/words/','/words/topic/ai/',...paths].map((p,i)=>'- ['+['StressPrompter',makeT(l)('nav.words'),copy[l][18],copy[l][1],copy[l][9]][i]+']('+SITE+localePath(l,p)+')'),''])].join('\n'));
+writeFileSync('dist/llms.txt',['# StressPrompter','', '> English script rehearsal with word stress, technical pronunciations and an offline dictionary.','',...LOCALES.flatMap(l=>['## '+LOCALE_TAGS[l], ...['/', '/words/','/words/topic/ai/',...paths].map((p,i)=>'- ['+['StressPrompter',makeT(l)('nav.words'),copy[l][18],...paths.map((_,j)=>guideTitle(l,j))][i]+']('+SITE+localePath(l,p)+')'),''])].join('\n'));
 
 const parts = LOCALES.map(locale=>{
  const name='sitemap-'+locale+'.xml';
