@@ -33,8 +33,7 @@
     "operatingSystem": "Any modern browser",
     "description": "{{meta.appDesc}}",
     "offers": [
-      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
-      { "@type": "Offer", "price": "9", "priceCurrency": "USD", "name": "Pro, one-time" }
+      { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" }
     ],
     "inLanguage": "{{LANG}}"
   }
@@ -55,11 +54,11 @@
  <div class="welcome"><h1>{{hero.title}}</h1><button id="dismiss" aria-label="{{card.close}}">×</button></div>
 
   <div class="switch"><button id="read" aria-controls="marked" aria-pressed="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12M9 12a3 3 0 106 0 3 3 0 10-6 0"/></svg> {{studio.review}}</button><button id="edit" aria-controls="script-input" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16L16 4a2.8 2.8 0 014 4L8 20l-5 1zM14 6l4 4"/></svg> {{studio.edit}}</button></div>
-  <div class="right"><button id="focusmode" aria-controls="script-input" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></svg><span>{{ws.hide}}</span></button><button class="pdf" data-action="export-pdf">{{actions.pdf}} <span class="pro-tag">Pro</span></button><button title="{{ws.sample}}" aria-label="{{ws.sample}}" data-action="sample"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 0116-4l2 3m0-6v6h-6m6 5a9 9 0 01-16 4l-2-3m0 6v-6h6"/></svg> {{ws.sample}}</button><details id="prefs"><summary aria-label="{{studio.options}}" title="{{studio.options}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0"/></svg> {{studio.options}}</summary><div class="pop">            <label class="toggle" title="{{ws.everyTitle}}"><input type="checkbox" id="opt-all" /> {{ws.every}}</label>
+  <div class="right"><button id="focusmode" aria-controls="script-input" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></svg><span>{{ws.hide}}</span></button><button class="pdf" data-action="export-pdf">{{actions.pdf}}</button><button title="{{ws.sample}}" aria-label="{{ws.sample}}" data-action="sample"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 0116-4l2 3m0-6v6h-6m6 5a9 9 0 01-16 4l-2-3m0 6v-6h6"/></svg> {{ws.sample}}</button><details id="prefs"><summary aria-label="{{studio.options}}" title="{{studio.options}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0"/></svg> {{studio.options}}</summary><div class="pop">            <label class="toggle" title="{{ws.everyTitle}}"><input type="checkbox" id="opt-all" /> {{ws.every}}</label>
             <label class="toggle"><input type="checkbox" id="opt-dots" /> {{ws.dots}}</label>
             <label class="toggle hover-only"><input type="checkbox" id="opt-ipa" checked /> {{ws.ipa}}</label>
             <label class="toggle"><input type="checkbox" id="opt-say" checked /> {{ws.hints}}</label>
-<button class="pdf-menu" data-action="export-pdf">{{actions.pdf}} · Pro</button><a href="{{@/words/}}">{{nav.words}}</a><button id="showIntro">{{studio.intro}}</button><button data-action="open-pro">{{nav.pro}}</button></div></details></div>
+<button class="pdf-menu" data-action="export-pdf">{{actions.pdf}}</button><a href="{{@/words/}}">{{nav.words}}</a><button id="showIntro">{{studio.intro}}</button></div></details></div>
  </div>
  <div class="panels">
   <section class="source" aria-label="原稿{{studio.edit}}区">
@@ -94,8 +93,8 @@
         <h2 id="pitfalls-title" hidden class="pane-title">{{pit.title}}</h2>
         <div class="pane-tools">
           <button type="button" class="ghost" data-action="practice-pitfalls">{{pit.practice}}</button>
-          <button type="button" class="ghost" data-action="export-drill">{{pit.drill}} <span class="pro-tag">Pro</span></button>
-          <button type="button" class="ghost" data-action="open-custom">{{pit.words}} <span class="pro-tag">Pro</span></button>
+          <button type="button" class="ghost" data-action="export-drill">{{pit.drill}}</button>
+          <button type="button" class="ghost" data-action="open-custom">{{pit.words}}</button>
         </div>
       </div>
       <ul id="pitfall-list" class="chips"></ul>
@@ -164,12 +163,11 @@
 
   <footer class="foot">
     <p>{{foot.cmu}}</p>
-    <p><a href="{{@/privacy}}">{{foot.privacy}}</a> · <a href="{{@/licenses}}">{{foot.licenses}}</a> · <a href="%REPO%" id="support-link" rel="noopener">{{foot.source}}</a></p>
+    <p><a href="{{@/privacy}}">{{foot.privacy}}</a> · <a href="{{@/licenses}}">{{foot.licenses}}</a> · <a href="/ios">iPhone</a> · <a href="%REPO%" id="support-link" rel="noopener">{{foot.source}}</a></p>
     <p class="langs">{{LANG_LINKS}}</p>
   </footer>
 
   <div id="card" class="card" role="dialog" aria-modal="false" aria-labelledby="card-word" hidden></div>
-  <dialog id="pro-dialog" class="dialog" aria-labelledby="pro-title"></dialog>
   <dialog id="custom-dialog" class="dialog" aria-labelledby="custom-title"></dialog>
   <div id="prompter" class="prompter" hidden></div>
   <div id="print-root" class="print-root" aria-hidden="true"></div>

@@ -1,4 +1,3 @@
-import { config } from '../core/config.ts';
 import { store } from './store.ts';
 import { esc } from './render.ts';
 import { t, locale } from './i18n.ts';
@@ -15,8 +14,7 @@ export function setupRecent(ctx: AppContext, menu: HTMLElement, button: HTMLElem
     menu.innerHTML =
       list
         .map((d) => `<div class="menu-item"><button type="button" data-open="${d.id}"><b>${esc(d.title)}</b><small>${new Date(d.updated).toLocaleString(locale)}</small></button><button type="button" class="menu-del" data-del="${d.id}" aria-label="${esc(t('recent.deleteLabel', { title: d.title }))}">${t('recent.delete')}</button></div>`)
-        .join('') +
-      (ctx.isPro() ? '' : `<p class="menu-empty">${t('recent.limit', { free: config.freeRecentScripts, pro: config.proRecentScripts })}</p>`);
+        .join('');
   }
   function setOpen(open: boolean): void {
     menu.hidden = !open;

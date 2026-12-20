@@ -7,10 +7,8 @@ export interface AppContext {
   marked: HTMLElement;
   tokens(): Token[];
   docId(): string;
-  isPro(): boolean;
   refresh(): void;
   mineSet(): Set<string>;
   renderPitfalls(): void;
   loadDoc(d: ScriptDoc): void;
-  recheckPro(): Promise<void>;
 }

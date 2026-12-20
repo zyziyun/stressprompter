@@ -95,15 +95,14 @@ test('recent scripts are kept on this device', async ({ page }) => {
   await expect(page.locator('#script-input')).toHaveValue('First script about inference latency.');
 });
 
-test('Pro features ask for a license and reject a bad code', async ({ page }) => {
+test('PDF and custom words are free without a license', async ({page}) => {
+  await page.addInitScript(() => {window.print=()=>{document.body.dataset.printed='yes'}});
   await paste(page);
-  await page.getByRole('button', { name: /Export PDF/ }).click();
-  const dialog = page.locator('#pro-dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('Export PDF is part of Pro');
-  await dialog.locator('input[name="code"]').fill('SP1-NOTAREALCODE');
-  await dialog.getByRole('button', { name: 'Unlock' }).click();
-  await expect(dialog.locator('.d-msg')).toContainText('did not check out');
+  await page.getByRole('button', {name:/Export PDF/}).click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed','yes');
+  await expect(page.locator('#pro-dialog, [data-action="open-pro"]')).toHaveCount(0);
+  await page.locator('[data-action="open-custom"]').click();
+  await expect(page.locator('#custom-dialog')).toBeVisible();
 });
 
 test('empty state explains what to do', async ({ page }) => {

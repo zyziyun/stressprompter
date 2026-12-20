@@ -48,6 +48,7 @@ for (const t of TERMS) {
 
 type Extra = Term & { wrong?: string; added?: string };
 const pages: { path: string; lastmod: string }[] = [
+  { path: '/ios', lastmod: changed('public/ios.html') },
   { path: '/', lastmod: changed('index.html', 'src') },
   { path: '/privacy', lastmod: changed('privacy.html') },
   { path: '/licenses', lastmod: changed('licenses.html') },
@@ -200,6 +201,7 @@ writeFileSync('dist/health.json', `${JSON.stringify({ status: 'ok', built, commi
 
 /** Sitemap with an xhtml:link alternate for every locale of every page. */
 const alt = (path: string) => {
+  if (path === '/ios') return '';
   const m = /^\/(zh|fr|es)(\/.*)$/.exec(path);
   const enPath = m ? m[2] : path;
   return [...LOCALES.map((l) => `<xhtml:link rel="alternate" hreflang="${LOCALE_TAGS[l]}" href="${SITE}${localePath(l as Locale, enPath)}"/>`), `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${enPath}"/>`].join('');

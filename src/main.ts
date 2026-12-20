@@ -9,7 +9,6 @@ import { TERMS, slugOf } from './core/data/terms.ts';
 import { Dictionary, analyze, countWords, type Token, type WordInfo } from './core/lib/stress.ts';
 import { formatDuration } from './core/lib/follow.ts';
 import { store, newId, titleOf, type ScriptDoc, type Settings } from './ui/store.ts';
-import { verifyCode } from './core/lib/license.ts';
 import { track } from './ui/analytics.ts';
 import { renderTokens, esc, chunksHtml } from './ui/render.ts';
 import { Prompter } from './ui/prompter.ts';
@@ -17,8 +16,7 @@ import { spaceHints } from './ui/hints.ts';
 import { printMarked, printDrill } from './ui/print.ts';
 import { setupCard } from './ui/card.ts';
 import { setupRecent } from './ui/recent.ts';
-import { setupProDialog, setupCustomDialog } from './ui/dialogs.ts';
-import { setupMoney } from './ui/money.ts';
+import { setupCustomDialog } from './ui/dialogs.ts';
 import { setupXcard } from './ui/xcard.ts';
 import { $ } from './ui/dom.ts';
 import { t } from './ui/i18n.ts';
@@ -36,15 +34,6 @@ let dictReady = false;
 let settings: Settings = store.settings();
 let doc: ScriptDoc = store.current() ?? { id: newId(), title: '', text: '', updated: Date.now() };
 let tokens: Token[] = [];
-let isPro = false;
-
-async function checkPro(): Promise<void> {
-  const code = store.license();
-  isPro = !!code && (await verifyCode(code, config.licensePublicKey));
-  document.body.classList.toggle('is-pro', isPro);
-  if (isPro) $('#ad-slot').hidden = true;
-}
-
 const mineSet = () => new Set(store.pitfalls().map((p) => p.key));
 
 // ---------- rendering ----------
@@ -62,7 +51,7 @@ function refresh(): void {
     return;
   }
   stats.classList.add('sr-only');
-  tokens = analyze(text, dict, { custom: isPro ? store.custom() : [], choices: store.choices(doc.id) });
+  tokens = analyze(text, dict, { custom: store.custom(), choices: store.choices(doc.id) });
   let body = marked.querySelector<HTMLDivElement>('.marked-body');
   if (!body) {
     body = document.createElement('div');
@@ -104,7 +93,7 @@ function renderPitfalls(): void {
 
 // ---------- saving ----------
 
-const recentLimit = () => (isPro ? config.proRecentScripts : config.freeRecentScripts);
+const recentLimit = () => config.proRecentScripts;
 let saveTimer = 0;
 function flushSave(): void {
   clearTimeout(saveTimer);
@@ -136,16 +125,13 @@ const ctx: AppContext = {
   marked,
   tokens: () => tokens,
   docId: () => doc.id,
-  isPro: () => isPro,
   refresh,
   mineSet,
   renderPitfalls,
   loadDoc,
-  recheckPro: checkPro,
 };
 const card = setupCard(ctx, $('#card'));
 const recent = setupRecent(ctx, $('#recent-menu'), $('[data-action="toggle-recent"]'));
-const pro = setupProDialog(ctx, $<HTMLDialogElement>('#pro-dialog'));
 const custom = setupCustomDialog(ctx, $<HTMLDialogElement>('#custom-dialog'));
 
 let renderTimer = 0;
@@ -454,20 +440,12 @@ document.addEventListener('click', (e) => {
     case 'start':
       startPrompter();
       break;
-    case 'open-pro':
-      recent.close();
-      pro.open();
-      break;
     case 'export-pdf':
       if (!input.value.trim()) {
         mode(true);
         input.focus();
         stats.classList.remove('sr-only');
         stats.textContent = t('stats.pasteFirst');
-        break;
-      }
-      if (!isPro) {
-        pro.open(t('pro.reasonPdf'));
         break;
       }
       clearTimeout(renderTimer);
@@ -499,10 +477,6 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'export-drill':
-      if (!isPro) {
-        pro.open(t('pro.reasonDrill'));
-        break;
-      }
       if (!store.pitfalls().length) {
         nudgePitfalls();
         break;
@@ -516,10 +490,6 @@ document.addEventListener('click', (e) => {
       track('export_drill');
       break;
     case 'open-custom':
-      if (!isPro) {
-        pro.open(t('pro.reasonWords'));
-        break;
-      }
       custom.open();
       break;
   }
@@ -584,14 +554,12 @@ function practiceFromUrl(): void {
 }
 
 async function boot(): Promise<void> {
-  await checkPro();
   practiceFromUrl();
   input.value = doc.text;
   document.querySelector('[data-listen]')?.addEventListener('click', () => {
     input.dataset.cue = drills.find(d => d.text === input.value.trim())?.cue ?? '';
   }, true);
   mode(!input.value.trim());
-  setupMoney(isPro);
   refresh();
   renderPitfalls();
   void loadDictionary();
