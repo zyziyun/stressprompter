@@ -54,3 +54,8 @@ footer a { display: inline-flex; align-items: center; min-height: 48px; }
 h2 a { text-decoration: none; display: inline-flex; align-items: center; min-height: 48px; }
 @media (max-width: 560px) { .top .cta { display: none; } }
 main > p, .try p { max-width: 75ch; }
+.guide {max-width: 740px; margin: 0 auto;}
+.guide blockquote {font-size: 1.2rem; margin: 1.3em 0; padding: 1em; border-left: 4px solid var(--stress); background: var(--card); color:var(--ink);}
+.partner {margin: 3rem auto 1rem; padding: 1.15rem;max-width: 760px; border: 1px solid var(--line);border-radius:16px; font-size:.9rem;}
+.partner p {margin:.35rem 0;color:var(--ink-2)}
+.related-reading {display:flex; flex-wrap:wrap;gap:12px;margin:2rem auto; font-size:.94rem}

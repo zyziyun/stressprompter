@@ -14,6 +14,8 @@ import { light } from '../src/core/tokens.ts';
 import { noteFor } from '../src/core/i18n/notes.ts';
 import { renderTokens } from '../src/ui/render.ts';
 
+import {copy,guide,paths} from './guides.ts';
+import {placement,publisher} from './placements.ts';
 const SITE = config.siteUrl;
 const dictFile = readdirSync('public/dict').find((f) => f.startsWith('cmu-'))!;
 const dict = new Dictionary(readFileSync(`public/dict/${dictFile}`, 'utf8'));
@@ -66,6 +68,13 @@ for (const locale of LOCALES) {
 
   function layout(o: { title: string; desc: string; enPath: string; body: string; jsonld?: object; noindex?: boolean }): string {
     const path = L(o.enPath);
+    const crumbs = [ {name:'StressPrompter',item:SITE+L('/')},
+      ...(o.enPath.startsWith('/words/') && o.enPath!=='/words/' ? [{name:t('nav.words'),item:SITE+L('/words/')}] : []),
+      {name:o.title.split(' | ')[0],item:SITE+path} ];
+    const trail = JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',
+      itemListElement:crumbs.map((x,i)=>({'@type':'ListItem',position:i+1,...x}))});
+    const related = paths.map((p,i)=>p===o.enPath?'':'<a href="'+L(p)+'">'+esc(copy[locale][i?9:1])+'</a>').join('');
+
     return `<!doctype html>
 <html lang="${LOCALE_TAGS[locale]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">
@@ -76,13 +85,21 @@ ${bootScript(locale, false)}
 <meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="${light.paper}">
 ${o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>` : ''}
+${o.noindex?'':'<script type="application/ld+json">'+trail+'</script>'}
 <style>${css}</style></head><body>
 <header class="top"><a class="brand" href="${L('/')}">Stress<b>Prompter</b></a><div class="top-r">${switcherHtml(locale, o.enPath, t('nav.language'))}<a class="cta" href="${L('/')}">${esc(t('wp.open'))}</a></div></header>
-<main>${o.body}</main>
+<main>${o.body}${o.noindex?'':`<nav class="related-reading" aria-label="${t('guide.label')}">${related}</nav>${placement(o.enPath,locale,t('ad.label'))}`}</main>
 <footer><p>${esc(t('wp.foot'))}</p><p><a href="${L('/words/')}">${esc(t('wp.all'))}</a> · <a href="${L('/licenses')}">${esc(t('foot.licenses'))}</a> · <a href="${L('/privacy')}">${esc(t('foot.privacy'))}</a></p><p class="langs">${langLinksHtml(locale, o.enPath)}</p></footer>
 </body></html>`;
   }
 
+  for(const [i,enPath] of paths.entries()){
+    const title=copy[locale][i?9:1],desc=copy[locale][i?10:2];
+    write(L(enPath),layout({title:title+' | StressPrompter',desc,enPath,body:guide(locale,i,L),
+      jsonld:{'@context':'https://schema.org','@type':'Article',headline:title,description:desc,
+        author:{'@type':'Organization',name:'StressPrompter',url:SITE+'/'},url:SITE+L(enPath),inLanguage:LOCALE_TAGS[locale],image:SITE+'/og.png'}}));
+    pages.push({path:L(enPath),lastmod:changed('scripts/guides.ts')});
+  }
   // ---- one page per term ----
   for (const term of TERMS as Extra[]) {
     const slug = slugOf(term.word);
@@ -195,3 +212,12 @@ const days = dailySchedule(new Date(), 31, SITE, (w) => analyzeWord(w, dict).ipa
 writeFileSync('dist/word-of-day.json', `${JSON.stringify({ generated: built, today: days[0], next: days.slice(1) })}\n`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`wrote ${TERMS.length} word pages x ${LOCALES.length} locales, topic pages, indexes, 404, health.json, sitemap.xml with ${pages.length} URLs, robots.txt, data/terms.json, word-of-day.json`);
+
+if(publisher){
+  writeFileSync('dist/ads.txt','google.com, '+publisher.slice(3)+', DIRECT, f08c47fec0942fa0\n');
+  for(const l of LOCALES){
+    const file='dist'+localePath(l,'/')+'index.html';
+    writeFileSync(file,readFileSync(file,'utf8').replace('</head>','<meta name="google-adsense-account" content="'+publisher+'"></head>'));
+  }
+}
+writeFileSync('dist/llms.txt',['# StressPrompter','', '> English script rehearsal with word stress, technical pronunciations and an offline dictionary.','',...LOCALES.flatMap(l=>['## '+LOCALE_TAGS[l], ...['/', '/words/','/words/topic/ai/',...paths].map((p,i)=>'- ['+['StressPrompter',makeT(l)('nav.words'),copy[l][18],copy[l][1],copy[l][9]][i]+']('+SITE+localePath(l,p)+')'),''])].join('\n'));

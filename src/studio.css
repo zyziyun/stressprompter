@@ -1294,3 +1294,5 @@ main,
 #quickSamples:empty {
   display: none;
 }
+.resources {display:flex;align-items:center;gap:12px 24px;padding:22px 0;flex-wrap:wrap;font-size:15px}
+.resources a {color:#13654d;display:inline-flex;align-items:center;min-height:48px;text-underline-offset:4px}
