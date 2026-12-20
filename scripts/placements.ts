@@ -10,7 +10,8 @@ export function placement(path:string,l:Locale,label:string){
   const group=path.startsWith('/guides/')?'guide':path==='/words/'?'library':path==='/words/topic/ai/'?'ai':null;
   if(!group)return '';
   const key=group.toUpperCase();
-  const slot=process.env['ADSENSE_SLOT_'+key] || config.adsenseSlot;
+  const units={guide:'4241820571',library:'3716398934',ai:'8685654587'};
+  const slot=process.env['ADSENSE_SLOT_'+key] || config.adsenseSlot || units[group];
   const title=process.env['SPONSOR_'+key+'_TITLE'];
   const href=process.env['SPONSOR_'+key+'_URL'];
   const esc=(v:string)=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -27,5 +28,5 @@ export function placement(path:string,l:Locale,label:string){
       document.head.appendChild(script);(window.adsbygoogle=window.adsbygoogle||[]).push({});
     }else el.hidden=true;`;
   }
-  return `<aside class="partner" data-placement="${group}" hidden>${content}</aside><script>(()=>{const el=document.currentScript.previousElementSibling;try{if(localStorage.getItem('sp.license')||location.protocol==='stress:')return;el.hidden=false;${google}}catch{el.hidden=true}})()</script>`;
+  return `<aside class="partner" data-placement="${group}" data-unit="${slot}" hidden>${content}</aside><script>(()=>{const el=document.currentScript.previousElementSibling;try{if(localStorage.getItem('sp.license')||location.protocol==='stress:')return;el.hidden=false;${google}}catch{el.hidden=true}})()</script>`;
 }

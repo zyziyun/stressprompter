@@ -161,6 +161,12 @@ input.addEventListener('input', () => {
   if (replacingScript) {
     input.setSelectionRange(0, 0);
     input.scrollTop = marked.scrollTop = 0;
+    // Some browsers scroll to the old paste caret after the input event.
+    requestAnimationFrame(() => {
+      if (input.selectionStart === 0 && input.selectionEnd === 0) {
+        input.scrollTop = marked.scrollTop = 0;
+      }
+    });
   }
   replacingScript = false;
   clearTimeout(renderTimer);
